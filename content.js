@@ -310,8 +310,9 @@
     root.innerHTML = `
       <style>
         :host { all: initial; }
+        /* Above the results, below Google's search box and its suggestions (128). */
         .ring {
-          position: absolute; z-index: 2147483000; pointer-events: none; box-sizing: border-box;
+          position: absolute; z-index: 100; pointer-events: none; box-sizing: border-box;
           border: 2px solid #5b8fc9; border-radius: 12px; background: rgba(91, 143, 201, .08);
           transition: top .12s ease-out, left .12s ease-out, width .12s ease-out, height .12s ease-out;
         }
