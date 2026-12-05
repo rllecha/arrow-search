@@ -66,3 +66,26 @@ test("left and right go along the short videos, scrolling the strip", async ({ p
   await search.expectSelected("#s1");
   await expect.poll(() => page.locator("#strip").evaluate((el) => el.scrollLeft)).toBe(0);
 });
+
+test("the outline follows its video when the strip is scrolled", async ({ page, search }) => {
+  await search.press("ArrowDown", "ArrowDown", "ArrowDown", "ArrowDown", "ArrowRight");
+  await search.expectSelected("#s2");
+  await page.locator("#strip").evaluate((el) => { el.scrollLeft = 100; });
+  await search.expectSelected("#s2");
+});
+
+test("right changes page from a video alone in its row", async ({ page, site, search }) => {
+  site.google(google(result(1) + videoBlock, { next: "/search?q=cats&start=10" }));
+  await search.open();
+  await search.press("ArrowDown");
+  await search.expectSelected("#v1");
+  await search.press("ArrowRight");
+  await expect(page).toHaveURL(/start=10/);
+});
+
+test("videos from other sites show the site's address", async ({ site, search }) => {
+  site.google(google(result(1) + videoBlock.replaceAll("www.youtube.com", "www.example.com")));
+  await search.open();
+  await search.press("ArrowDown");
+  await expect(search.chip).toHaveText("example.com ↵");
+});
