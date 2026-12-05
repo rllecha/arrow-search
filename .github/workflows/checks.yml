@@ -1,0 +1,50 @@
+# Runs on every pull request; all jobs must pass before merging.
+# Pushes to main are checked again by release.yml.
+name: Checks
+
+on:
+  pull_request:
+    # "edited" re-checks the title after it's renamed
+    types: [opened, edited, synchronize, reopened]
+
+jobs:
+  commits:
+    name: Commit messages
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Check commit messages
+        run: tools/check-commits.sh "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
+
+      # A squash merge uses the title as the commit message on main
+      - name: Check pull request title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          source tools/commit-format.sh
+          if is_conventional "$TITLE"; then
+            echo "✓ $TITLE"
+          else
+            echo "✗ Pull request title: $TITLE"
+            echo
+            commit_format_help
+            exit 1
+          fi
+
+  test:
+    name: Release script tests
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v5
+      - run: make test
+
+  build:
+    name: Build
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v5
+      - run: make check
+      - run: make zip

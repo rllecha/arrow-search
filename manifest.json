@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "Arrow Search",
+  "version": "1.7.0",
+  "description": "Browse Google and DuckDuckGo results with the arrow keys, hide Google's AI summary and images, and collapse its ads.",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.google.com/search*",
+        "https://www.google.es/search*",
+        "https://www.google.cat/search*",
+        "https://www.google.co.uk/search*",
+        "https://www.google.fr/search*",
+        "https://www.google.de/search*",
+        "https://www.google.it/search*",
+        "https://www.google.pt/search*",
+        "https://duckduckgo.com/*",
+        "https://noai.duckduckgo.com/*",
+        "https://html.duckduckgo.com/html*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "permissions": [
+    "storage",
+    "clipboardWrite"
+  ],
+  "host_permissions": [
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
+}

@@ -1,0 +1,86 @@
+# AGENTS.md
+
+Guidance for AI coding agents (and humans) working on Arrow Search: a Manifest V3 browser extension in plain JavaScript. There are no dependencies, no bundler and no package manager.
+
+## Build and check
+
+```sh
+make          # packages build/arrow-search.zip
+make check    # checks the syntax of the scripts and manifest
+make test     # tests the commit-message rules and release versioning
+make clean    # removes build output
+```
+
+- Only `make check` needs Node.js. Without it, pull request checks still run it.
+- To try a change: load the repository folder at `chrome://extensions` (Developer mode → Load unpacked). After each edit, reload the extension there, then reload the search page.
+- There are no automated tests of the extension's behaviour. Check changes on real Google and DuckDuckGo pages, and say so when reporting if you couldn't.
+
+## Layout
+
+| Path | What it holds |
+|---|---|
+| `manifest.json` | Supported sites, permissions, entry points |
+| `content.js` | Everything on the page: finding results, selection, keys, hint bar, Google switches, ad collapsing |
+| `background.js` | Service worker that downloads an image when the user copies it |
+| `tools/*.sh`, `.githooks/` | Commit-message checks and release versioning |
+| `.github/workflows/` | `release.yml` (continuous delivery), `checks.yml` (pull request checks) |
+
+Keep the extension's files in the root: the folder is loaded directly as an unpacked extension. A new file that ships must also be added to the `Makefile`.
+
+## Gotchas
+
+- **Selectors:** Google's class names change all the time. Use ids, `data-*` attributes, roles and measured sizes instead, as `SITE` and `cardFor` do.
+- **Refreshes:** `refresh()` rebuilds `results` whenever the page changes. An item's `key` element is what identifies it between refreshes, so it must be one the site doesn't replace.
+- **Order of handlers:** the script runs at `document_start` so its key handler comes before the site's, and so hidden parts never flash in.
+- **Real focus:** selecting an item focuses its link, so `Enter` and its modifiers behave natively. Maps and images go through the `proxy` link.
+- **Hidden map:** Google hides `#lu_map` with `visibility` but it keeps its size, so `isVisible` is the wrong test for it.
+- **Control and Command:** both are accepted for shortcuts, because remappers such as Karabiner can swap them before the browser sees the key.
+- **Clipboard:** `navigator.clipboard.write` must be called straight from the key press, with a promise for the image. Awaiting the image first loses the permission.
+- **Ads:** they are collapsed by clicking Google's own button. A second click undoes the first, hence the timer and the double check in `collapseAds`.
+- **Image downloads:** `background.js` can reach any HTTPS site. Keep its limits: only on the copy shortcut, public HTTPS addresses only, no cookies, no referrer.
+- **Saved settings:** `showAiSummary` and `showImages` (`chrome.storage.local`) and `arrow-search-hide-hints` (`localStorage`) are live user data. Keep them backward compatible.
+- **Adding a site:** add it to `matches` in `manifest.json`, and give it selectors in `SITE` if it isn't a Google domain.
+
+## Branches and pull requests
+
+After the initial commit, never commit or push directly to `main`: every push to `main` can publish a release.
+
+1. Branch from an up-to-date `main`. Name the branch after the change: `feat/bing-results`, `fix/map-selection`, `ci/pr-checks`.
+2. Commit in Conventional Commits format (below), and push the branch.
+3. Open a pull request with `gh pr create`. Its title must also be a Conventional Commit, because a squash merge uses it as the commit message on `main`.
+4. `.github/workflows/checks.yml` checks the commit messages and title, runs `make test` and `make check`, and packages the extension. All checks must pass.
+5. The repository owner merges. Agents don't merge unless asked to.
+
+When one change depends on another unmerged pull request, branch from that branch and open the pull request against it (`gh pr create --base <branch>`). Say in the description which pull request must be merged first.
+
+## Commit messages
+
+Every commit must follow [Conventional Commits](https://www.conventionalcommits.org), because releases are made from them:
+
+```
+<type>(<optional scope>): <description>
+```
+
+| Type | Release |
+|---|---|
+| `feat` | New minor version (1.7.0 → 1.8.0) |
+| `fix`, `perf` | New patch version (1.7.0 → 1.7.1) |
+| `feat!`, `fix!`… or a `BREAKING CHANGE:` footer | New major version (1.7.0 → 2.0.0) |
+| `refactor`, `docs`, `style`, `test`, `build`, `ci`, `chore`, `revert` | No release |
+
+- Choose the type for what the change means to users. `feat` and `fix` publish a release, so use them only for real changes to the extension. Tooling, CI and docs changes never use them.
+- The description becomes a line in the release notes. Write it lowercase and in the imperative ("add news stories").
+- Running `make` (or `make hooks`) once turns on `.githooks/commit-msg`, which rejects any other format. Never bypass it with `--no-verify`.
+- The format rules live in one place, `tools/commit-format.sh`, which both the hook and CI use.
+
+## Releasing
+
+Releases are automatic. Never create tags or releases by hand. The one exception is `v1.7.0`, the starting point, which marks the initial commit. On every push to `main`, `.github/workflows/release.yml`:
+
+1. checks every new commit's message (`tools/check-commits.sh`),
+2. works out the next version from the commits since the last `v*` tag (`tools/next-release.sh`),
+3. if a release is due, checks the syntax, packages the extension, tags the commit `vX.Y.Z` and publishes release `vX.Y.Z`, with `arrow-search.zip` attached and notes listed from the commit messages.
+
+The git tag is the real version. `make` writes it into the packaged manifest; the `version` in the repository's `manifest.json` only has to be valid for loading the folder unpacked, so don't bump it by hand.
+
+To preview what the next release would be: `tools/next-release.sh notes.md`.
