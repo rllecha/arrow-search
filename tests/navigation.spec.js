@@ -177,16 +177,33 @@ test.describe("search box", () => {
 });
 
 test.describe("hint bar", () => {
-  test("? hides it, and it stays hidden", async ({ site, search }) => {
+  test("H hides it, and it stays hidden", async ({ site, search }) => {
     site.google(google(results(1, 3)));
     await search.open();
     await expect(search.bar).toBeVisible();
-    await search.press("?");
+    await search.press("h");
     await expect(search.bar).toBeHidden();
     await search.open();
     await expect(search.bar).toBeHidden();
-    await search.press("?");
+    await search.press("h");
     await expect(search.bar).toBeVisible();
+  });
+
+  test("H can still be typed in the search box", async ({ site, search }) => {
+    site.google(google(results(1, 3)));
+    await search.open();
+    await search.press("/", "h");
+    await expect(search.box).toHaveValue("h");
+    await expect(search.bar).toBeVisible();
+  });
+
+  test("starts every label with a capital letter", async ({ site, search }) => {
+    site.google(google(results(1, 3)));
+    await search.open();
+    await expect(search.bar).toContainText("Move");
+    for (const label of ["Open", "New tab", "Search", "Toggle AI", "Toggle images", "Toggle videos", "Images tab", "Copy", "Hide"]) {
+      await expect(search.bar).toContainText(label);
+    }
   });
 
   for (const [theme, background] of [["light", "#fff"], ["dark", "#1f1f1f"]]) {
