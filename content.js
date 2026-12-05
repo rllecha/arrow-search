@@ -334,9 +334,6 @@
         <span><kbd>↑</kbd><kbd>↓</kbd>move</span>
         <span><kbd>↵</kbd>open</span>
         <span><kbd>⌘</kbd><kbd>↵</kbd>new tab</span>
-        <span class="extra">${
-          isGoogle ? '<kbd>←</kbd><kbd>→</kbd><span class="sideways">page</span>' : "<kbd>→</kbd>more"
-        }</span>
         <span class="extra"><kbd>/</kbd>search</span>
         <span class="toggle" data-name="ai" hidden><kbd>⌃</kbd><kbd>A</kbd>toggle AI</span>
         <span class="toggle" data-name="images" hidden><kbd>⌃</kbd><kbd>I</kbd>toggle images</span>
@@ -349,7 +346,6 @@
       host,
       ring: root.querySelector(".ring"),
       chip: root.querySelector(".chip"),
-      sideways: root.querySelector(".sideways"),
       copy: root.querySelector(".copy"),
       tabKey: root.querySelector(".tabkey"),
       tabName: root.querySelector(".tabname"),
@@ -378,8 +374,6 @@
     ui.chip.textContent = note;
     ui.chip.classList.toggle("right", !!item.isRow); // keep the place's name readable
     ui.copy.hidden = !item.img;
-    if (ui.sideways) ui.sideways.textContent = item.img ? "image" : item.grid ? "story"
-      : item.isPanel ? "back" : results.some((x) => x.isPanel) ? "map" : "page";
     if (ui.tabName) {
       ui.tabKey.textContent = isImagePage() ? "R" : "I";
       ui.tabName.textContent = isImagePage() ? "results" : "images tab";
