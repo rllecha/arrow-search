@@ -197,6 +197,15 @@ test.describe("hint bar", () => {
     await expect(search.bar).toBeVisible();
   });
 
+  test("starts every label with a capital letter", async ({ site, search }) => {
+    site.google(google(results(1, 3)));
+    await search.open();
+    await expect(search.bar).toContainText("Move");
+    for (const label of ["Open", "New tab", "Search", "Toggle AI", "Toggle images", "Toggle videos", "Images tab", "Copy", "Hide"]) {
+      await expect(search.bar).toContainText(label);
+    }
+  });
+
   for (const [theme, background] of [["light", "#fff"], ["dark", "#1f1f1f"]]) {
     test(`follows the page's ${theme} theme`, async ({ site, search }) => {
       site.google(google(results(1, 3), { style: `body { background: ${background}; }` }));

@@ -366,16 +366,16 @@
       <div class="ring" hidden><span class="chip"></span></div>
       <a class="proxy"></a>
       <div class="bar" hidden>
-        <span><kbd>↑</kbd><kbd>↓</kbd>move</span>
-        <span><kbd>↵</kbd>open</span>
-        <span><kbd>⌘</kbd><kbd>↵</kbd>new tab</span>
-        <span class="extra"><kbd>/</kbd>search</span>
-        <span class="toggle" data-name="ai" hidden><kbd>⌃</kbd><kbd>A</kbd>toggle AI</span>
-        <span class="toggle" data-name="images" hidden><kbd>⌃</kbd><kbd>I</kbd>toggle images</span>
-        <span class="toggle" data-name="videos" hidden><kbd>⌃</kbd><kbd>V</kbd>toggle videos</span>
+        <span><kbd>↑</kbd><kbd>↓</kbd>Move</span>
+        <span><kbd>↵</kbd>Open</span>
+        <span><kbd>⌘</kbd><kbd>↵</kbd>New tab</span>
+        <span class="extra"><kbd>/</kbd>Search</span>
+        <span class="toggle" data-name="ai" hidden><kbd>⌃</kbd><kbd>A</kbd>Toggle AI</span>
+        <span class="toggle" data-name="images" hidden><kbd>⌃</kbd><kbd>I</kbd>Toggle images</span>
+        <span class="toggle" data-name="videos" hidden><kbd>⌃</kbd><kbd>V</kbd>Toggle videos</span>
         ${isGoogle ? '<span class="extra"><kbd class="tabkey"></kbd><span class="tabname"></span></span>' : ""}
-        <span class="copy" hidden><kbd>⌃</kbd><kbd>C</kbd>copy</span>
-        <span class="extra"><kbd>H</kbd>hide</span>
+        <span class="copy" hidden><kbd>⌃</kbd><kbd>C</kbd>Copy</span>
+        <span class="extra"><kbd>H</kbd>Hide</span>
       </div>`;
     document.documentElement.append(host);
     return {
@@ -412,7 +412,7 @@
     ui.copy.hidden = !item.img;
     if (ui.tabName) {
       ui.tabKey.textContent = isImagePage() ? "R" : "I";
-      ui.tabName.textContent = isImagePage() ? "results" : "images tab";
+      ui.tabName.textContent = isImagePage() ? "Results" : "Images tab";
     }
     const r = item.box.getBoundingClientRect();
     const pad = item.img ? 5 : 10;
