@@ -3,6 +3,12 @@
   "name": "Arrow Search",
   "version": "1.8.0",
   "description": "Browse Google and DuckDuckGo results with the arrow keys, hide Google's AI summary, images and videos, and collapse its ads.",
+  "icons": {
+    "16": "icon-16.png",
+    "32": "icon-32.png",
+    "48": "icon-48.png",
+    "128": "icon-128.png"
+  },
   "content_scripts": [
     {
       "matches": [

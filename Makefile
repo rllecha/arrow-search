@@ -4,6 +4,7 @@
 #   make check    check the syntax of the scripts and manifest (needs Node.js)
 #   make test     test the commit-message rules and release versioning
 #   make e2e      test the extension in Chrome with Playwright (needs Node.js)
+#   make icons    render icon.svg into the PNG icons (needs ffmpeg and Chromium)
 #   make clean    remove build output
 #   make hooks    enforce Conventional Commits in this clone (also done by `make`)
 # The version defaults to the latest git tag; override with e.g. make VERSION=1.8.0
@@ -13,8 +14,9 @@ BUILD := build
 DIR := $(BUILD)/arrow-search
 ZIP := $(BUILD)/arrow-search.zip
 SCRIPTS := background.js content.js
+ICONS := icon-16.png icon-32.png icon-48.png icon-128.png
 
-.PHONY: all zip check test e2e clean hooks
+.PHONY: all zip check test e2e icons clean hooks
 
 all: zip
 
@@ -22,9 +24,9 @@ all: zip
 zip: hooks
 	rm -rf $(DIR) $(ZIP)
 	mkdir -p $(DIR)
-	cp $(SCRIPTS) $(DIR)/
+	cp $(SCRIPTS) $(ICONS) $(DIR)/
 	sed 's/"version": "[^"]*"/"version": "$(VERSION)"/' manifest.json > $(DIR)/manifest.json
-	cd $(DIR) && zip -qX ../arrow-search.zip manifest.json $(SCRIPTS)
+	cd $(DIR) && zip -qX ../arrow-search.zip manifest.json $(SCRIPTS) $(ICONS)
 	@echo "Built $(ZIP) (version $(VERSION))"
 
 check:
@@ -42,6 +44,9 @@ e2e: node_modules/.package-lock.json
 node_modules/.package-lock.json: package-lock.json
 	npm ci
 	@touch $@
+
+icons:
+	tools/render-icons.sh
 
 # Point git at the versioned hooks in .githooks/ (the commit-msg check)
 hooks:
