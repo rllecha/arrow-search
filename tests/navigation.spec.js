@@ -78,6 +78,13 @@ test("scrolls to keep the selection in view", async ({ page, site, search }) => 
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
 });
 
+test("the outline stays below Google's search suggestions", async ({ site, search }) => {
+  site.google(google(results(1, 3)));
+  await search.open();
+  const layer = await search.ring.evaluate((el) => Number(getComputedStyle(el).zIndex));
+  expect(layer).toBeLessThan(128); // the suggestions' z-index
+});
+
 test("skips results that are not visible", async ({ site, search }) => {
   site.google(google(result(1) + `<div style="display: none">${result(2)}</div>` + result(3)));
   await search.open();

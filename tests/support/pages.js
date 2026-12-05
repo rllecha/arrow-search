@@ -72,6 +72,32 @@ const newsBlock = `
     )
     .join("")}</div></g-section-with-header>`;
 
+// Google wraps each video in an element without a box of its own.
+const video = (id, url, width, height) => `
+  <div id="${id}" style="flex: none; width: ${width}px; height: ${height}px">
+    <div data-surl="${url}" style="display: contents">
+      <div data-vll="1" style="height: 60px; background: #ccc"></div><a href="${url}"><span role="heading">${id}</span></a>
+    </div>
+  </div>`;
+
+const videoBlock = `
+  <div id="videos" style="display: grid; gap: 20px; margin-bottom: 30px">${[1, 2]
+    .map((n) => video(`v${n}`, `https://www.youtube.com/watch?v=${n}`, 600, 100))
+    .join("")}</div>`;
+
+// A strip that scrolls sideways: only the first four fit. The second is from TikTok.
+const shortVideoBlock = `
+  <div id="shorts" style="margin-bottom: 30px">
+    <div id="strip" style="display: flex; gap: 16px; width: 640px; overflow-x: auto">${[1, 2, 3, 4, 5, 6, 7]
+      .map((n) => video(`s${n}`, n === 2 ? "https://www.tiktok.com/@a/video/2" : `https://www.youtube.com/shorts/${n}`, 148, 200))
+      .join("")}</div>
+  </div>`;
+
+const wikipediaPanel = `
+  <div data-attrid="description" id="wiki" style="height: 120px">
+    About cats. <a href="https://en.wikipedia.org/wiki/Cat">Wikipedia</a>
+  </div>`;
+
 const mapBlock = `
   <div id="map-block">
     <div id="lu_map" style="width: 600px; height: 200px; background: #cde">Map</div>
@@ -164,6 +190,7 @@ const duckDuckGoHtml = (start) => {
 };
 
 module.exports = {
-  html, result, results, google, aiSummary, imageBlock, thumbnail, newsBlock, mapBlock, placePanel, placeList,
+  html, result, results, google, aiSummary, imageBlock, thumbnail, newsBlock, videoBlock, shortVideoBlock,
+  wikipediaPanel, mapBlock, placePanel, placeList,
   adBlock, imagesTab, duckDuckGo, duckDuckGoHtml,
 };

@@ -1,7 +1,7 @@
 // Google's blocks among the results: images, news, maps and places.
 const { test, expect } = require("./support/test");
 const {
-  google, result, results, imageBlock, thumbnail, newsBlock, mapBlock, placePanel, placeList, imagesTab,
+  google, result, results, imageBlock, thumbnail, newsBlock, mapBlock, placePanel, placeList, imagesTab, wikipediaPanel,
 } = require("./support/pages");
 
 const mapsUrl = (query) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
@@ -126,6 +126,18 @@ test.describe("maps", () => {
     await search.press("ArrowDown");
     await search.expectSelected("#r2");
   });
+});
+
+test("the side panel's Wikipedia article is reached with right, and left goes back", async ({ page, site, search }) => {
+  site.google(google(results(1, 3), { side: wikipediaPanel }));
+  await search.open();
+  await search.expectSelected("#r1");
+  await search.press("ArrowDown", "ArrowRight");
+  await search.expectSelected("#wiki");
+  await search.press("ArrowLeft");
+  await search.expectSelected("#r2");
+  await search.press("ArrowRight", "Enter");
+  await expect(page).toHaveURL("https://en.wikipedia.org/wiki/Cat");
 });
 
 test.describe("Images tab", () => {
