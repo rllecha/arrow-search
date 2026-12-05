@@ -43,6 +43,29 @@ test("copies the preview when the original can't be downloaded", async ({ page, 
   expect(await copiedSize(page)).toBe("210x200");
 });
 
+test("copies the preview when Google gives no original", async ({ page, site, search }) => {
+  site.google(imagesTab(() => ""));
+  await search.open(IMAGES_TAB);
+  await search.press("Control+c");
+  await expect(search.chip).toHaveText("Preview copied · 210 × 200");
+  expect(await copiedSize(page)).toBe("210x200");
+});
+
+test("Cmd+C works like Ctrl+C", async ({ site, search }) => {
+  site.google(google(result(1) + imageBlock));
+  await search.open();
+  await search.press("Control+i", "Meta+c");
+  await expect(search.chip).toHaveText("Copied ✓ 200 × 120");
+});
+
+test("the shortcut does nothing on a result that isn't an image", async ({ site, search }) => {
+  site.google(google(result(1) + imageBlock));
+  await search.open();
+  await search.press("Control+c");
+  await expect(search.chip).toBeHidden();
+  expect(site.requests.filter((r) => r.serviceWorker())).toEqual([]);
+});
+
 test("copies an image among the results", async ({ page, site, search }) => {
   site.google(google(result(1) + imageBlock));
   await search.open();
@@ -107,4 +130,17 @@ test.describe("addresses the service worker may download from", () => {
     const error = await worker.evaluate(() => fetchImage("https://example.com/").then(() => "accepted", String));
     expect(error).toContain("not an image");
   });
+
+  for (const declared of [true, false]) {
+    test(`images over the limit are refused when their size is ${declared ? "declared" : "not declared"}`, async ({ worker }) => {
+      const error = await worker.evaluate((declared) => {
+        const headers = { "content-type": "image/png" };
+        if (declared) headers["content-length"] = String(MAX_BYTES + 1);
+        const body = new Uint8Array(declared ? 1 : MAX_BYTES + 1);
+        globalThis.fetch = async () => new Response(body, { headers });
+        return fetchImage("https://example.com/a.png").then(() => "accepted", String);
+      }, declared);
+      expect(error).toContain("too large");
+    });
+  }
 });

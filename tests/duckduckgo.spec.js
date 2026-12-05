@@ -26,6 +26,22 @@ test.describe("DuckDuckGo", () => {
     await search.expectSelected("#r2");
   });
 
+  test("the search box and hint bar shortcuts work", async ({ search }) => {
+    await search.press("h");
+    await expect(search.bar).toBeHidden();
+    await search.press("/");
+    await expect(search.box).toBeFocused();
+    await search.press("Escape", "ArrowDown");
+    await search.expectSelected("#r2");
+  });
+
+  test("its images page is left alone", async ({ page, search }) => {
+    await page.goto("https://duckduckgo.com/?q=cats&iax=images");
+    await expect(page.locator("#arrow-search-ui")).toBeAttached();
+    await search.press("ArrowDown");
+    await expect(search.ring).toBeHidden();
+  });
+
   test("has none of the Google extras", async ({ page, search }) => {
     await search.press("i", "Control+i");
     await expect(page).toHaveURL("https://duckduckgo.com/?q=cats");
@@ -43,4 +59,12 @@ test("DuckDuckGo HTML: skips ads and changes page", async ({ page, site, search 
   await search.press("ArrowLeft");
   await expect(page).toHaveURL(/s=0/);
   await search.expectSelected("#r1");
+});
+
+test("DuckDuckGo HTML: up on the first result stays on the page", async ({ page, site, search }) => {
+  site.serve((url) => url.hostname === "html.duckduckgo.com", (url) => duckDuckGoHtml(Number(url.searchParams.get("s"))));
+  await search.open("https://html.duckduckgo.com/html/?q=cats&s=2");
+  await search.press("ArrowUp");
+  await search.expectSelected("#r3");
+  expect(page.url()).toContain("s=2");
 });

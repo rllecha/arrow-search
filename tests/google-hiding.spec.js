@@ -53,6 +53,24 @@ test.describe("switches", () => {
     await expect(search.box).toBeFocused();
   });
 
+  test("in the search box, Ctrl+I shows images without leaving it", async ({ page, search }) => {
+    await search.box.focus();
+    await search.press("Control+i");
+    await expect(page.locator("#images")).toBeVisible();
+    await expect(search.box).toBeFocused();
+    await search.expectSelected("#r1");
+  });
+
+  test("the switches work from the keyboard", async ({ page, search }) => {
+    await search.toggle("AI summary").focus();
+    await search.press("Space");
+    await expect(page.locator("#ai")).toBeVisible();
+    await expect(search.toggle("AI summary")).toBeFocused();
+    await search.press("Enter");
+    await expect(page.locator("#ai")).toBeHidden();
+    expect(page.url()).toBe(GOOGLE);
+  });
+
   test("clicking a switch works and gives the arrows back", async ({ page, search }) => {
     await search.toggle("AI summary").click();
     await expect(page.locator("#ai")).toBeVisible();
@@ -75,6 +93,8 @@ test.describe("switches", () => {
   test("labels follow Google's language", async ({ search }) => {
     await search.open(`${GOOGLE}&hl=es`);
     await expect(search.toggle("Resumen de IA")).toBeVisible();
+    await search.open(`${GOOGLE}&hl=pt-BR`);
+    await expect(search.toggle("Resumo de IA")).toBeVisible();
     await search.open(`${GOOGLE}&hl=ja`);
     await expect(search.toggle("AI summary")).toBeVisible();
   });
@@ -84,12 +104,60 @@ test.describe("switches", () => {
     await expect(search.toggle("Images")).toBeVisible();
   });
 
-  test("only exist on the All tab, and nothing is hidden elsewhere", async ({ page, search }) => {
+  test("only exist on the All tab, and nothing is hidden elsewhere", async ({ page, search, worker }) => {
     await page.goto(`${GOOGLE}&udm=14`);
     await expect(search.ring).toBeVisible();
     await expect(page.locator("#arrow-search-toggles")).toHaveCount(0);
     await expect(page.locator("#ai")).toBeVisible();
+    await search.press("Control+a"); // the browser's own "select all"
+    expect(await worker.evaluate(() => chrome.storage.local.get())).toEqual({});
   });
+});
+
+test("hiding the selected picture goes to the result it is beside", async ({ site, search }) => {
+  site.google(google(result(1) + result(2, thumbnail("t1")) + result(3)));
+  await search.open();
+  await search.press("Control+i");
+  await search.expectSelected("#t1");
+  await search.press("Control+i");
+  await search.expectSelected("#r2");
+});
+
+// These names are in users' browsers: changing one would lose their choices.
+test("the switches are saved under the same names as always", async ({ site, search, worker }) => {
+  const saved = () => worker.evaluate(() => chrome.storage.local.get());
+  await worker.evaluate(() => chrome.storage.local.set({ showAiSummary: true, showImages: true, showVideos: false }));
+  site.google(google(results(1, 3)));
+  await search.open();
+  await expect(search.toggle("AI summary")).toBeChecked();
+  await expect(search.toggle("Images")).toBeChecked();
+  await expect(search.toggle("Videos")).not.toBeChecked();
+  await search.press("Control+a", "Control+i", "Control+v");
+  await expect.poll(saved).toEqual({ showAiSummary: false, showImages: false, showVideos: true });
+});
+
+test("an AI summary among the results is hidden, but not results or questions with one", async ({ page, site, search }) => {
+  const ai = '<div data-aioc="1">AI summary</div>';
+  const markup = google(
+    `<div id="ai">${ai}</div>${result(1, ai)}<div id="questions"><div class="related-question-pair">${ai}</div></div>`
+  );
+  // The rule for this case expects an element between #rcnt and #center_col.
+  site.google(markup.replace('<div id="center_col">', '<div><div id="center_col">'));
+  await search.open();
+  await expect(page.locator("#ai")).toBeHidden();
+  await expect(page.locator("#r1")).toBeVisible();
+  await expect(page.locator("#questions")).toBeVisible();
+});
+
+test("hidden parts never flash in while the page loads", async ({ page, site, search }) => {
+  // Runs while the page is still being read, before the extension's interface exists.
+  const look = `<script>
+    const style = (id) => getComputedStyle(document.getElementById(id));
+    window.early = { ai: style("ai").display, images: style("images").display, ads: style("ads").visibility };
+  </script>`;
+  site.google(google(adBlock() + imageBlock + look + result(1), { above: aiSummary }));
+  await search.open();
+  expect(await page.evaluate(() => window.early)).toEqual({ ai: "none", images: "none", ads: "hidden" });
 });
 
 test.describe("ads", () => {
