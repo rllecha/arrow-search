@@ -96,6 +96,6 @@ Releases are automatic. Never create tags or releases by hand. The one exception
 
 The browser tests also run on every push to `main`, but a release doesn't wait for them.
 
-The git tag is the real version. `make` writes it into the packaged manifest; the `version` in the repository's `manifest.json` only has to be valid for loading the folder unpacked, so don't bump it by hand.
+The git tag is the real version. `make` writes it into the packaged manifest; after publishing, the workflow also commits it to `manifest.json` on `main`, so the folder loaded unpacked shows it too. Don't bump it by hand. That commit is the only one made directly on `main`.
 
 To preview what the next release would be: `tools/next-release.sh notes.md`.

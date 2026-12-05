@@ -69,3 +69,19 @@ jobs:
           tools/next-release.sh notes.md
           gh release create "v$VERSION" build/arrow-search.zip \
             --target "$GITHUB_SHA" --title "v$VERSION" --notes-file notes.md
+
+      # For the folder loaded unpacked; the packaged manifest already has the version.
+      # A push made with this token doesn't start another workflow.
+      - name: Update the version in manifest.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do  # main may move on in the meantime
+            git fetch origin main
+            git checkout -B main origin/main
+            sed -i 's/"version": "[^"]*"/"version": "'"$VERSION"'"/' manifest.json
+            git diff --quiet -- manifest.json && exit 0
+            git commit -m "chore: set the manifest version to $VERSION" -- manifest.json
+            git push origin main && exit 0
+          done
+          exit 1
