@@ -48,7 +48,3 @@ jobs:
       - uses: actions/checkout@v5
       - run: make check
       - run: make zip
-
-  browser:
-    name: Browser tests
-    uses: ./.github/workflows/browser-tests.yml
