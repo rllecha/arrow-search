@@ -9,6 +9,7 @@ make          # packages build/arrow-search.zip
 make check    # checks the syntax of the scripts and manifest
 make test     # tests the commit-message rules and release versioning
 make e2e      # tests the extension in Chrome, with Playwright
+make icons    # renders icon.svg into the PNG icons
 make clean    # removes build output
 ```
 
@@ -23,6 +24,7 @@ make clean    # removes build output
 | `manifest.json` | Supported sites, permissions, entry points |
 | `content.js` | Everything on the page: finding results, selection, keys, hint bar, Google switches, ad collapsing |
 | `background.js` | Service worker that downloads an image when the user copies it |
+| `icon.svg`, `icon-*.png` | The icon's source, and the sizes rendered from it that ship. Run `make icons` when the source changes |
 | `tests/*.spec.js` | Playwright tests, by area |
 | `tests/support/` | `test.js` (Chrome with the extension, fake network, helpers), `pages.js` (imitation search pages) |
 | `tools/*.sh`, `.githooks/` | Commit-message checks and release versioning |
