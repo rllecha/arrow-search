@@ -5,7 +5,7 @@ A browser extension for browsing Google and DuckDuckGo results with the arrow ke
 ## Features
 
 - **Arrow-key browsing:** the selected result is outlined, and `Enter` opens it. Ads are never selected.
-- **More than links:** on Google, the arrows also reach maps, places, news stories, videos, image blocks and the Images tab
+- **More than links:** on Google, the arrows also reach maps, places, the side panel's Wikipedia article, news stories, videos, image blocks and the Images tab
 - **Page changes:** going past the last result opens the next page; on Google, going up from the first one returns to the end of the previous page
 - **AI summary and images hidden by default** on Google's "All" tab, each with a switch beside the search box
 - **Videos switch:** hides the "Videos" and "Short videos" blocks, which are shown by default
@@ -17,7 +17,7 @@ A browser extension for browsing Google and DuckDuckGo results with the arrow ke
 | Key | Action |
 |---|---|
 | `↑` `↓` | Move between results |
-| `←` `→` | Move between images, stories or short videos, reach the map in the side panel, or change page |
+| `←` `→` | Move between images, stories or short videos, reach the map or Wikipedia article in the side panel, or change page |
 | `Enter` | Open the selection (`⌘ Enter` for a new tab) |
 | `/` | Go to the search box |
 | `Esc` | Leave the search box |

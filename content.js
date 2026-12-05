@@ -12,6 +12,7 @@
         map: "#lu_map", // Google Maps preview
         grid: "#rcnt [data-iu]", // the "Images" block
         tile: "[data-preview-id]", // one image in it
+        wiki: '#rhs [data-attrid$="description" i] a[href*=".wikipedia.org/"]', // source of the side panel's text
         places: "#rcnt [data-ullb]", // a "Locations" list: a map with places under it
         video: "#rso > div:not(:has(a h3)) [data-surl]:has([data-vll])", // in "Videos" and "Short videos"
         news: "#rcnt [data-news-doc-id]", // a story in "Top stories" or on the News tab
@@ -33,6 +34,7 @@
   //   { key, box, link }                     a web result
   //   { key, box, url, isMap }               a map preview, or a place in a "Locations" list
   //     with isRow for those places, and isPanel for the place in the side panel
+  //   { key, box, link, isPanel }            the Wikipedia text in the side panel
   //   { key, box, url, img, grid }           an image in the "Images" block
   //   { key, box, url, img, thumbOf }        a picture beside the result `thumbOf`
   //   { key, box, link, grid }               a news story
@@ -102,6 +104,15 @@
         return new DOMRect(left, top, right - left, bottom - top);
       },
     };
+  }
+
+  // The side panel's description, which opens its Wikipedia article. Google keeps a
+  // second, hidden link for the folded text, so the block is the key.
+  function wikiText() {
+    if (!SITE.wiki || !isAllTab()) return null;
+    const link = [...document.querySelectorAll(SITE.wiki)].find(isVisible);
+    const box = link?.closest("[data-attrid]");
+    return link ? { key: box, box, link, isPanel: true } : null;
   }
 
   // The exact place comes from the "Directions" button next to the map, or from
@@ -252,18 +263,21 @@
 
     for (const item of [...imageTiles(), ...newsStories(), ...videos(), ...placeLists()]) insertInPageOrder(item);
 
-    home = 0;
+    // Side panel: reached with ArrowRight, or ArrowUp from the first result.
+    const panel = [];
     const map = findMap();
     if (map) {
       const item = { key: map, box: map, url: mapUrl(map), isMap: true };
       if (map.closest("#rhs")) {
-        // Side panel: reached with ArrowRight, or ArrowUp from the first result.
-        results.unshift({ ...item, box: panelBox(map), isPanel: true });
-        home = results.length > 1 ? 1 : 0;
+        panel.push({ ...item, box: panelBox(map), isPanel: true });
       } else {
         insertInPageOrder(item);
       }
     }
+    const wiki = wikiText();
+    if (wiki) panel.push(wiki);
+    home = results.length ? panel.length : 0;
+    results.unshift(...panel);
 
     const indexOf = (key) => (key ? results.findIndex((x) => x.key === key) : -1);
     const kept = indexOf(previous?.key);
@@ -640,7 +654,7 @@
   function select(index, instant) {
     current = index;
     touched = true;
-    const { box } = results[current];
+    const { box, isPanel, isMap } = results[current];
     // Real focus means Enter, Cmd+Enter and Shift+Enter behave natively.
     linkOf(results[current]).focus({ preventScroll: true });
     if (results[current].isVideo) showInCarousel(box);
@@ -657,7 +671,8 @@
       const offset = r.height > usable ? topLimit : topLimit + (usable - r.height) / 2;
       const calm = instant || matchMedia("(prefers-reduced-motion: reduce)").matches;
       const max = document.documentElement.scrollHeight - innerHeight;
-      const goal = index <= home ? 0 : Math.max(0, Math.min(from + top - offset, max));
+      const atTop = index <= home && (!isPanel || isMap); // the Wikipedia text can be further down
+      const goal = atTop ? 0 : Math.max(0, Math.min(from + top - offset, max));
       scrollGoal = calm || Math.abs(goal - scrollY) < 1 ? null : goal;
       scrollTo({ top: goal, behavior: calm ? "instant" : "smooth" });
     }
