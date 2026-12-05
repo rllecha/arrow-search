@@ -46,8 +46,13 @@ jobs:
           cat "$GITHUB_OUTPUT"
           [[ -s notes.md ]] && cat notes.md || echo "No feat/fix commits since the last release, so no new release."
 
+  # Nothing is released unless the browser tests pass
+  browser:
+    name: Browser tests
+    uses: ./.github/workflows/browser-tests.yml
+
   release:
-    needs: plan
+    needs: [plan, browser]
     if: needs.plan.outputs.version != ''
     runs-on: ubuntu-26.04
     env:

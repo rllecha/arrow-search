@@ -3,6 +3,7 @@
 #   make          package build/arrow-search.zip
 #   make check    check the syntax of the scripts and manifest (needs Node.js)
 #   make test     test the commit-message rules and release versioning
+#   make e2e      test the extension in Chrome with Playwright (needs Node.js)
 #   make clean    remove build output
 #   make hooks    enforce Conventional Commits in this clone (also done by `make`)
 # The version defaults to the latest git tag; override with e.g. make VERSION=1.8.0
@@ -13,7 +14,7 @@ DIR := $(BUILD)/arrow-search
 ZIP := $(BUILD)/arrow-search.zip
 SCRIPTS := background.js content.js
 
-.PHONY: all zip check test clean hooks
+.PHONY: all zip check test e2e clean hooks
 
 all: zip
 
@@ -33,9 +34,18 @@ check:
 test:
 	tools/test-release.sh
 
+# npm only runs when the dependencies change; the Chrome download is skipped if present
+e2e: node_modules/.package-lock.json
+	npx playwright install --no-shell chromium
+	npm test
+
+node_modules/.package-lock.json: package-lock.json
+	npm ci
+	@touch $@
+
 # Point git at the versioned hooks in .githooks/ (the commit-msg check)
 hooks:
 	@git rev-parse --git-dir >/dev/null 2>&1 && git config core.hooksPath .githooks || true
 
 clean:
-	rm -rf $(BUILD)
+	rm -rf $(BUILD) test-results playwright-report
