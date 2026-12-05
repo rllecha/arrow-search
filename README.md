@@ -21,7 +21,7 @@ A browser extension for browsing Google and DuckDuckGo results with the arrow ke
 | `Enter` | Open the selection (`⌘ Enter` for a new tab) |
 | `/` | Go to the search box |
 | `Esc` | Leave the search box |
-| `?` | Show or hide the hint bar |
+| `H` | Show or hide the hint bar |
 | `⌃ C` | Copy the selected image (Google) |
 | `⌃ A` | Show or hide the AI summary (Google) |
 | `⌃ I` | Show or hide images (Google) |

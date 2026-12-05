@@ -375,7 +375,7 @@
         <span class="toggle" data-name="videos" hidden><kbd>⌃</kbd><kbd>V</kbd>toggle videos</span>
         ${isGoogle ? '<span class="extra"><kbd class="tabkey"></kbd><span class="tabname"></span></span>' : ""}
         <span class="copy" hidden><kbd>⌃</kbd><kbd>C</kbd>copy</span>
-        <span class="extra"><kbd>?</kbd>hide</span>
+        <span class="extra"><kbd>H</kbd>hide</span>
       </div>`;
     document.documentElement.append(host);
     return {
@@ -750,7 +750,9 @@
         if (!isGoogle || e.repeat || isImagePage() !== (e.key.toLowerCase() === "r")) return false;
         switchImagesTab();
         return true;
-      case "?":
+      case "h":
+      case "H":
+        if (e.repeat) return true;
         if (localStorage.getItem(HINTS_KEY) === "1") localStorage.removeItem(HINTS_KEY);
         else localStorage.setItem(HINTS_KEY, "1");
         draw();
