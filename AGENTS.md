@@ -5,9 +5,9 @@ Guidance for AI coding agents (and humans) working on Arrow Search: a Manifest V
 ## Working quickly
 
 - **Go straight to the files you need.** Use the Layout table to pick them, and read only the relevant parts. Don't survey the whole repository for a small change.
-- **Never run the browser tests locally**, not even a single spec: no `make e2e`, `npm test` or `npx playwright test`. Write them, and leave running them to the repository owner.
-- **Every new feature must come with its browser tests**, in the same pull request. See [Browser tests](#browser-tests). Say in the pull request that they haven't been run.
-- **The "Browser tests" workflow is disabled on GitHub on purpose.** Pull requests don't run the Playwright tests. Don't enable it, and don't look for its results.
+- **Never run the browser tests locally**, not even a single spec: no `make e2e`, `npm test` or `npx playwright test`. Write them, and let the pull request run them.
+- **Every new feature must come with its browser tests**, in the same pull request. See [Browser tests](#browser-tests).
+- **Never wait for GitHub Actions to finish.** No `gh pr checks --watch`, `gh run watch`, sleeping or polling. Push, open the pull request, report that its checks are still running, and stop. Never say they passed without having seen it. If the user reports a failure, read its log (`gh run view <id> --log-failed`), fix it and push, again without waiting.
 - **Don't install or hunt for missing tools.** If Node.js isn't there, leave `make check` to the pull request.
 - **Branch first**, before editing. If the name is taken, choose another: the branch may belong to another session's worktree, so leave it alone.
 - **Adding a file that ships** means editing `manifest.json`, the `Makefile` and the Layout table. For an icon, edit `icon.svg` and run `make icons`.
@@ -24,7 +24,7 @@ make hooks    # turns on the commit-message check (also done by make)
 make clean    # removes build output
 ```
 
-- `make check` and `make e2e` need Node.js. Pull requests run `make check`, but not `make e2e`.
+- `make check` and `make e2e` need Node.js. Pull requests run `make check` and the browser tests.
 - To try a change: load the repository folder at `chrome://extensions` (Developer mode → Load unpacked). After each edit, reload the extension there, then reload the search page.
 - The browser tests use imitations of Google and DuckDuckGo, so they can't notice when the real sites change. Check changes on the real pages too, and say so when reporting if you couldn't.
 
@@ -41,7 +41,7 @@ make clean    # removes build output
 | `playwright.config.js`, `package.json` | Playwright's settings, and the only npm dependency |
 | `Makefile` | Packaging and checks; lists the files that ship |
 | `tools/*.sh`, `.githooks/` | Commit-message checks, release versioning (tested by `tools/test-release.sh`) and icon rendering |
-| `.github/workflows/` | `release.yml` (continuous delivery), `checks.yml` (pull request checks), `browser-tests.yml` (Playwright; disabled on purpose) |
+| `.github/workflows/` | `release.yml` (continuous delivery), `checks.yml` (pull request checks), `browser-tests.yml` (Playwright, must pass before merging) |
 
 Keep the extension's files in the root: the folder is loaded directly as an unpacked extension. A new file that ships must also be added to the `Makefile`.
 
@@ -65,7 +65,7 @@ Keep the extension's files in the root: the folder is loaded directly as an unpa
 - Any other change in behaviour needs a test too. Fixes get one that fails without the fix.
 - Put tests in the spec for their area, or in a new `tests/<area>.spec.js` if none fits. Add any new markup they need to `tests/support/pages.js`.
 - The tests package the extension with `make zip` and load that, so they check what is released. `EXTENSION_DIR=<folder> npm test` tests another copy.
-- Agents write these tests but never run them. People can run only the ones they need, with `npx playwright test navigation` or `-g "ads"`; add `--headed` to watch.
+- Agents write these tests but never run them locally; the pull request does. People can run only the ones they need, with `npx playwright test navigation` or `-g "ads"`; add `--headed` to watch.
 - Nothing reaches the network: `site.google(...)` and `site.serve(...)` answer requests, and any address ending in `-200x120.png` is an image of that size.
 - `tests/support/pages.js` copies only the markup `content.js` relies on. When a selector changes because a site did, update both.
 - `search.expectSelected("#r2")` compares the outline with the element's position, so elements need a real size and some space around them.
@@ -78,7 +78,7 @@ After the initial commit, never commit or push directly to `main`: every push to
 1. Branch from an up-to-date `main`. Name the branch after the change: `feat/bing-results`, `fix/map-selection`, `ci/pr-checks`.
 2. Write the tests for the change (see [Browser tests](#browser-tests)), commit in Conventional Commits format (below), and push the branch.
 3. Open a pull request with `gh pr create`. Its title must also be a Conventional Commit, because a squash merge uses it as the commit message on `main`.
-4. `.github/workflows/checks.yml` checks the commit messages and title, runs `make test` and `make check`, and packages the extension. All of these must pass. The browser tests aren't among them.
+4. `.github/workflows/checks.yml` checks the commit messages and title, runs `make test` and `make check`, and packages the extension. `browser-tests.yml` runs the browser tests. **All of these must pass before merging, the browser tests included.** Never skip, weaken or delete a test just to make it pass. Don't wait for the results.
 5. The repository owner merges. Agents don't merge unless asked to.
 
 When one change depends on another unmerged pull request, branch from that branch and open the pull request against it (`gh pr create --base <branch>`). Say in the description which pull request must be merged first.
@@ -110,6 +110,8 @@ Releases are automatic. Never create tags or releases by hand. The one exception
 1. checks every new commit's message (`tools/check-commits.sh`),
 2. works out the next version from the commits since the last `v*` tag (`tools/next-release.sh`),
 3. if a release is due, checks the syntax, packages the extension, tags the commit `vX.Y.Z` and publishes release `vX.Y.Z`, with `arrow-search.zip` attached and notes listed from the commit messages.
+
+The browser tests also run on every push to `main`, but a release doesn't wait for them, so they must pass on the pull request first.
 
 The git tag is the real version. `make` writes it into the packaged manifest; after publishing, the workflow also commits it to `manifest.json` on `main`, so the folder loaded unpacked shows it too. Don't bump it by hand. That commit is the only one made directly on `main`.
 

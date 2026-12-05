@@ -1,6 +1,6 @@
 # Runs the Playwright tests in Chrome, on every pull request and push to main.
-# Separate from checks.yml and release.yml so that a failure is reported but
-# doesn't block merging or releasing.
+# They must pass before a pull request is merged. Separate from release.yml, so a
+# release doesn't wait for them.
 name: Browser tests
 
 on:
