@@ -2,6 +2,15 @@
 
 Guidance for AI coding agents (and humans) working on Arrow Search: a Manifest V3 browser extension in plain JavaScript. The extension has no dependencies and no bundler; npm is only used for the tests.
 
+## Working quickly
+
+- **Go straight to the files you need.** Use the Layout table to pick them, and read only the relevant parts. Don't survey the whole repository for a small change.
+- **Never run the whole test suite locally** (`make e2e`, `npm test` or `npx playwright test` with no filter) unless the user asks for it. The pull request runs it. At most, run the spec for what you changed: `npx playwright test icons`.
+- **Add missing browser tests** for what you change, in the spec for that area, even if you can't run them locally. Then check their result on the pull request.
+- **Don't install or hunt for missing tools.** If Node.js isn't there, leave those checks to the pull request and say so.
+- **Branch first**, before editing. If the name is taken, choose another: the branch may belong to another session's worktree, so leave it alone.
+- **Adding a file that ships** means editing `manifest.json`, the `Makefile` and the Layout table. For an icon, edit `icon.svg` and run `make icons`.
+
 ## Build and check
 
 ```sh
@@ -13,7 +22,7 @@ make icons    # renders icon.svg into the PNG icons
 make clean    # removes build output
 ```
 
-- `make check` and `make e2e` need Node.js. Without it, pull request checks still run them.
+- `make check` and `make e2e` need Node.js. Without it, pull requests still run them.
 - To try a change: load the repository folder at `chrome://extensions` (Developer mode → Load unpacked). After each edit, reload the extension there, then reload the search page.
 - The browser tests use imitations of Google and DuckDuckGo, so they can't notice when the real sites change. Check changes on the real pages too, and say so when reporting if you couldn't.
 
@@ -50,7 +59,7 @@ Keep the extension's files in the root: the folder is loaded directly as an unpa
 
 - Every change in behaviour needs a test. Fixes get one that fails without the fix.
 - The tests package the extension with `make zip` and load that, so they check what is released. `EXTENSION_DIR=<folder> npm test` tests another copy.
-- Run some of them with `npx playwright test navigation` or `-g "ads"`; add `--headed` to watch.
+- Run only the ones you need, with `npx playwright test navigation` or `-g "ads"`; add `--headed` to watch.
 - Nothing reaches the network: `site.google(...)` and `site.serve(...)` answer requests, and any address ending in `-200x120.png` is an image of that size.
 - `tests/support/pages.js` copies only the markup `content.js` relies on. When a selector changes because a site did, update both.
 - `search.expectSelected("#r2")` compares the outline with the element's position, so elements need a real size and some space around them.
