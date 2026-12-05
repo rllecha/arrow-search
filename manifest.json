@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Arrow Search",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "description": "Browse Google and DuckDuckGo results with the arrow keys, hide Google's AI summary, images and videos, and collapse its ads.",
   "icons": {
     "16": "icon-16.png",
