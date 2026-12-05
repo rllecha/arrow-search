@@ -26,7 +26,7 @@ make clean    # removes build output
 | `tests/*.spec.js` | Playwright tests, by area |
 | `tests/support/` | `test.js` (Chrome with the extension, fake network, helpers), `pages.js` (imitation search pages) |
 | `tools/*.sh`, `.githooks/` | Commit-message checks and release versioning |
-| `.github/workflows/` | `release.yml` (continuous delivery), `checks.yml` (pull request checks), `browser-tests.yml` (Playwright, used by both) |
+| `.github/workflows/` | `release.yml` (continuous delivery), `checks.yml` (pull request checks), `browser-tests.yml` (Playwright, non-blocking) |
 
 Keep the extension's files in the root: the folder is loaded directly as an unpacked extension. A new file that ships must also be added to the `Makefile`.
 
@@ -61,7 +61,7 @@ After the initial commit, never commit or push directly to `main`: every push to
 1. Branch from an up-to-date `main`. Name the branch after the change: `feat/bing-results`, `fix/map-selection`, `ci/pr-checks`.
 2. Commit in Conventional Commits format (below), and push the branch.
 3. Open a pull request with `gh pr create`. Its title must also be a Conventional Commit, because a squash merge uses it as the commit message on `main`.
-4. `.github/workflows/checks.yml` checks the commit messages and title, runs `make test`, `make check` and the browser tests, and packages the extension. All checks must pass.
+4. `.github/workflows/checks.yml` checks the commit messages and title, runs `make test` and `make check`, and packages the extension. All of these must pass. The browser tests run separately in `browser-tests.yml` and don't block merging, but look into any failure.
 5. The repository owner merges. Agents don't merge unless asked to.
 
 When one change depends on another unmerged pull request, branch from that branch and open the pull request against it (`gh pr create --base <branch>`). Say in the description which pull request must be merged first.
@@ -92,8 +92,9 @@ Releases are automatic. Never create tags or releases by hand. The one exception
 
 1. checks every new commit's message (`tools/check-commits.sh`),
 2. works out the next version from the commits since the last `v*` tag (`tools/next-release.sh`),
-3. runs the browser tests; if they fail, nothing is released,
-4. if a release is due, checks the syntax, packages the extension, tags the commit `vX.Y.Z` and publishes release `vX.Y.Z`, with `arrow-search.zip` attached and notes listed from the commit messages.
+3. if a release is due, checks the syntax, packages the extension, tags the commit `vX.Y.Z` and publishes release `vX.Y.Z`, with `arrow-search.zip` attached and notes listed from the commit messages.
+
+The browser tests also run on every push to `main`, but a release doesn't wait for them.
 
 The git tag is the real version. `make` writes it into the packaged manifest; the `version` in the repository's `manifest.json` only has to be valid for loading the folder unpacked, so don't bump it by hand.
 
