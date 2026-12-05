@@ -6,7 +6,7 @@ Guidance for AI coding agents (and humans) working on Arrow Search: a Manifest V
 
 - **Go straight to the files you need.** Use the Layout table to pick them, and read only the relevant parts. Don't survey the whole repository for a small change.
 - **Never run the whole test suite locally** (`make e2e`, `npm test` or `npx playwright test` with no filter) unless the user asks for it. At most, run the spec for what you changed: `npx playwright test icons`.
-- **Add missing browser tests** for what you change, in the spec for that area, even if you can't run them locally. If they haven't been run, say so in the pull request.
+- **Every new feature must come with its browser tests**, in the same pull request. This is required, even if you can't run them locally: see [Browser tests](#browser-tests). If they haven't been run, say so in the pull request.
 - **The "Browser tests" workflow is disabled on GitHub on purpose.** Pull requests don't run the Playwright tests. Don't enable it, and don't look for its results.
 - **Don't install or hunt for missing tools.** If Node.js isn't there, leave `make check` to the pull request, and say that the browser tests weren't run.
 - **Branch first**, before editing. If the name is taken, choose another: the branch may belong to another session's worktree, so leave it alone.
@@ -61,7 +61,9 @@ Keep the extension's files in the root: the folder is loaded directly as an unpa
 
 ## Browser tests
 
-- Every change in behaviour needs a test. Fixes get one that fails without the fix.
+- **A feature without tests is not finished.** Don't open its pull request until they are written. Cover the normal use, each new shortcut or setting, and where it must do nothing (the search box, other tabs, DuckDuckGo).
+- Any other change in behaviour needs a test too. Fixes get one that fails without the fix.
+- Put tests in the spec for their area, or in a new `tests/<area>.spec.js` if none fits. Add any new markup they need to `tests/support/pages.js`.
 - The tests package the extension with `make zip` and load that, so they check what is released. `EXTENSION_DIR=<folder> npm test` tests another copy.
 - Run only the ones you need, with `npx playwright test navigation` or `-g "ads"`; add `--headed` to watch.
 - Nothing reaches the network: `site.google(...)` and `site.serve(...)` answer requests, and any address ending in `-200x120.png` is an image of that size.
@@ -74,7 +76,7 @@ Keep the extension's files in the root: the folder is loaded directly as an unpa
 After the initial commit, never commit or push directly to `main`: every push to `main` can publish a release.
 
 1. Branch from an up-to-date `main`. Name the branch after the change: `feat/bing-results`, `fix/map-selection`, `ci/pr-checks`.
-2. Commit in Conventional Commits format (below), and push the branch.
+2. Write the tests for the change (see [Browser tests](#browser-tests)), commit in Conventional Commits format (below), and push the branch.
 3. Open a pull request with `gh pr create`. Its title must also be a Conventional Commit, because a squash merge uses it as the commit message on `main`.
 4. `.github/workflows/checks.yml` checks the commit messages and title, runs `make test` and `make check`, and packages the extension. All of these must pass. The browser tests aren't among them.
 5. The repository owner merges. Agents don't merge unless asked to.
