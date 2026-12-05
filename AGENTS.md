@@ -5,10 +5,10 @@ Guidance for AI coding agents (and humans) working on Arrow Search: a Manifest V
 ## Working quickly
 
 - **Go straight to the files you need.** Use the Layout table to pick them, and read only the relevant parts. Don't survey the whole repository for a small change.
-- **Never run the whole test suite locally** (`make e2e`, `npm test` or `npx playwright test` with no filter) unless the user asks for it. At most, run the spec for what you changed: `npx playwright test icons`.
-- **Every new feature must come with its browser tests**, in the same pull request. This is required, even if you can't run them locally: see [Browser tests](#browser-tests). If they haven't been run, say so in the pull request.
+- **Never run the browser tests locally**, not even a single spec: no `make e2e`, `npm test` or `npx playwright test`. Write them, and leave running them to the repository owner.
+- **Every new feature must come with its browser tests**, in the same pull request. See [Browser tests](#browser-tests). Say in the pull request that they haven't been run.
 - **The "Browser tests" workflow is disabled on GitHub on purpose.** Pull requests don't run the Playwright tests. Don't enable it, and don't look for its results.
-- **Don't install or hunt for missing tools.** If Node.js isn't there, leave `make check` to the pull request, and say that the browser tests weren't run.
+- **Don't install or hunt for missing tools.** If Node.js isn't there, leave `make check` to the pull request.
 - **Branch first**, before editing. If the name is taken, choose another: the branch may belong to another session's worktree, so leave it alone.
 - **Adding a file that ships** means editing `manifest.json`, the `Makefile` and the Layout table. For an icon, edit `icon.svg` and run `make icons`.
 
@@ -18,7 +18,7 @@ Guidance for AI coding agents (and humans) working on Arrow Search: a Manifest V
 make          # packages build/arrow-search.zip
 make check    # checks the syntax of the scripts and manifest
 make test     # tests the commit-message rules and release versioning
-make e2e      # tests the extension in Chrome, with Playwright
+make e2e      # tests the extension in Chrome, with Playwright (not for agents)
 make icons    # renders icon.svg into the PNG icons (needs ffmpeg and Chromium)
 make hooks    # turns on the commit-message check (also done by make)
 make clean    # removes build output
@@ -65,7 +65,7 @@ Keep the extension's files in the root: the folder is loaded directly as an unpa
 - Any other change in behaviour needs a test too. Fixes get one that fails without the fix.
 - Put tests in the spec for their area, or in a new `tests/<area>.spec.js` if none fits. Add any new markup they need to `tests/support/pages.js`.
 - The tests package the extension with `make zip` and load that, so they check what is released. `EXTENSION_DIR=<folder> npm test` tests another copy.
-- Run only the ones you need, with `npx playwright test navigation` or `-g "ads"`; add `--headed` to watch.
+- Agents write these tests but never run them. People can run only the ones they need, with `npx playwright test navigation` or `-g "ads"`; add `--headed` to watch.
 - Nothing reaches the network: `site.google(...)` and `site.serve(...)` answer requests, and any address ending in `-200x120.png` is an image of that size.
 - `tests/support/pages.js` copies only the markup `content.js` relies on. When a selector changes because a site did, update both.
 - `search.expectSelected("#r2")` compares the outline with the element's position, so elements need a real size and some space around them.
