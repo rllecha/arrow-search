@@ -13,6 +13,7 @@
         grid: "#rcnt [data-iu]", // the "Images" block
         tile: "[data-preview-id]", // one image in it
         places: "#rcnt [data-ullb]", // a "Locations" list: a map with places under it
+        video: "#rso > div:not(:has(a h3)) [data-surl]:has([data-vll])", // in "Videos" and "Short videos"
         news: "#rcnt [data-news-doc-id]", // a story in "Top stories" or on the News tab
         photo: "#rcnt [data-docid][data-lpage]", // a picture on the Images tab
         thumb: '[data-snf][data-sncf="0,1"] img', // pictures beside a result
@@ -35,6 +36,7 @@
   //   { key, box, url, img, grid }           an image in the "Images" block
   //   { key, box, url, img, thumbOf }        a picture beside the result `thumbOf`
   //   { key, box, link, grid }               a news story
+  //   { key, box, url, grid, isVideo }       a video
   //   { key, box, url, img, grid, photo }    a picture on the Images tab
   // `key` is the element that identifies the item between refreshes.
   let results = [];
@@ -202,6 +204,18 @@
     }));
   }
 
+  function videos() {
+    if (!SITE.video || !isAllTab()) return [];
+    return [...document.querySelectorAll(SITE.video)].flatMap((video) => {
+      const url = video.getAttribute("data-surl");
+      // The element itself has no box (display: contents); its parent is the tile.
+      const tile = video.parentElement;
+      const box = tile.querySelectorAll("[data-surl]").length === 1 ? tile : video.firstElementChild;
+      if (!/^https?:/.test(url) || !box?.offsetWidth) return [];
+      return [{ key: video, box, url, grid: video.closest("#rso > div"), isVideo: true }];
+    });
+  }
+
   function photos() {
     return [...document.querySelectorAll(SITE.photo)]
       .map((tile) => {
@@ -236,7 +250,7 @@
       return [{ key: link, link, box }, ...thumbsIn(box, link)];
     });
 
-    for (const item of [...imageTiles(), ...newsStories(), ...placeLists()]) insertInPageOrder(item);
+    for (const item of [...imageTiles(), ...newsStories(), ...videos(), ...placeLists()]) insertInPageOrder(item);
 
     home = 0;
     const map = findMap();
@@ -256,8 +270,14 @@
     if (!results.length) current = -1;
     else if (!touched) current = home; // parts of the page may load late
     else if (kept >= 0) current = kept;
-    // The selected image was hidden: go to its result, or back to the top.
-    else if (previous?.img) current = Math.max(indexOf(previous.thumbOf), home);
+    // The selected image or video was hidden: go to its result, or the one before it.
+    else if (previous?.img || previous?.isVideo) {
+      const before = results.findLastIndex(
+        (x) => !x.isPanel && x.key.compareDocumentPosition(previous.key) & Node.DOCUMENT_POSITION_FOLLOWING
+      );
+      const owner = indexOf(previous.thumbOf);
+      current = owner >= 0 ? owner : Math.max(before, home);
+    }
     else current = Math.min(Math.max(current, 0), results.length - 1);
 
     if (landLast && results.length && !isTypingTarget(document.activeElement)) {
@@ -337,6 +357,7 @@
         <span class="extra"><kbd>/</kbd>search</span>
         <span class="toggle" data-name="ai" hidden><kbd>⌃</kbd><kbd>A</kbd>toggle AI</span>
         <span class="toggle" data-name="images" hidden><kbd>⌃</kbd><kbd>I</kbd>toggle images</span>
+        <span class="toggle" data-name="videos" hidden><kbd>⌃</kbd><kbd>V</kbd>toggle videos</span>
         ${isGoogle ? '<span class="extra"><kbd class="tabkey"></kbd><span class="tabname"></span></span>' : ""}
         <span class="copy" hidden><kbd>⌃</kbd><kbd>C</kbd>copy</span>
         <span class="extra"><kbd>?</kbd>hide</span>
@@ -369,10 +390,10 @@
     }
     if (!item) return;
 
-    const note = notice?.key === item.key ? notice.text : item.isMap ? "Google Maps ↵" : "";
+    const note = notice?.key === item.key ? notice.text : item.isMap ? "Google Maps ↵" : item.isVideo ? `${siteName(item.url)} ↵` : "";
     ui.chip.hidden = !note;
     ui.chip.textContent = note;
-    ui.chip.classList.toggle("right", !!item.isRow); // keep the place's name readable
+    ui.chip.classList.toggle("right", !!item.isRow || (!!item.isVideo && item.box.offsetWidth > 400)); // keep the place's name readable
     ui.copy.hidden = !item.img;
     if (ui.tabName) {
       ui.tabKey.textContent = isImagePage() ? "R" : "I";
@@ -390,12 +411,17 @@
 
   // ---------- actions ----------
 
-  // Maps and images have their own click handlers on Google's side, so they are
+  function siteName(url) {
+    const host = new URL(url).hostname.replace(/^(www|m)\./, "");
+    return { "youtube.com": "YouTube", "youtu.be": "YouTube", "tiktok.com": "TikTok" }[host] || host;
+  }
+
+  // Maps, videos and images have their own click handlers on Google's side, so they are
   // opened through a link of ours instead.
   function linkOf(item) {
     if (!item.url) return item.link;
     if (ui.proxy.href !== item.url) ui.proxy.href = item.url;
-    ui.proxy.setAttribute("aria-label", item.isMap ? "Google Maps" : item.img.alt || "Image");
+    ui.proxy.setAttribute("aria-label", item.isMap ? "Google Maps" : item.isVideo ? siteName(item.url) : item.img.alt || "Image");
     return ui.proxy;
   }
 
@@ -478,7 +504,18 @@
     return handled;
   }
 
-  // Moves between images or stories. Returns false if there are none on that side.
+  function sameRow(item, other) {
+    return (
+      !!item.grid && other?.grid === item.grid &&
+      Math.abs(middle(other).y - middle(item).y) < item.box.offsetHeight / 2
+    );
+  }
+
+  function hasRowNeighbour(index) {
+    return sameRow(results[index], results[index - 1]) || sameRow(results[index], results[index + 1]);
+  }
+
+  // Moves between images, stories or videos. Returns false if there are none on that side.
   function sideways(dir) {
     const item = results[current];
     if (item.photo) {
@@ -488,10 +525,10 @@
     }
     const next = results[current + dir];
     if (item.grid && !item.img) {
-      // News: move within the row; a story alone in its row leaves the keys for paging.
-      const sameRow = (x) => x?.grid === item.grid && Math.abs(middle(x).y - middle(item).y) < item.box.offsetHeight / 2;
-      if (sameRow(next)) select(current + dir);
-      return sameRow(next) || sameRow(results[current - dir]);
+      // News and videos: move within the row; one alone in its row leaves the keys for paging.
+      const stays = hasRowNeighbour(current);
+      if (sameRow(item, next)) select(current + dir);
+      return stays;
     }
     const entersThumbs = !item.img && dir > 0 && next?.thumbOf === item.key;
     if (!item.img && !entersThumbs) return false;
@@ -584,12 +621,28 @@
     }
   }
 
+  // Short videos are in a strip that scrolls sideways.
+  function showInCarousel(box) {
+    let strip = box.parentElement;
+    while (strip && strip.id !== "rso") {
+      if (strip.scrollWidth > strip.clientWidth + 5 && /auto|scroll/.test(getComputedStyle(strip).overflowX)) break;
+      strip = strip.parentElement;
+    }
+    if (!strip || strip.id === "rso") return;
+    const view = strip.getBoundingClientRect();
+    const tile = box.getBoundingClientRect();
+    const margin = 12;
+    if (tile.left < view.left) strip.scrollBy({ left: tile.left - view.left - margin, behavior: "instant" });
+    else if (tile.right > view.right) strip.scrollBy({ left: tile.right - view.right + margin, behavior: "instant" });
+  }
+
   function select(index, instant) {
     current = index;
     touched = true;
     const { box } = results[current];
     // Real focus means Enter, Cmd+Enter and Shift+Enter behave natively.
     linkOf(results[current]).focus({ preventScroll: true });
+    if (results[current].isVideo) showInCarousel(box);
     draw();
 
     const r = box.getBoundingClientRect();
@@ -709,8 +762,9 @@
 
     // Checked first so the toggles also work from the search box.
     const toggle = toggleFor(e);
-    const selectAll = e.metaKey && toggle?.key === "a"; // keep it for text in the search box
-    if (toggle && ((target.name === "q" && !selectAll) || !isTypingTarget(target))) {
+    // In the search box, keep pasting and selecting all the text.
+    const forText = toggle?.key === "v" || (e.metaKey && toggle?.key === "a");
+    if (toggle && ((target.name === "q" && !forText) || !isTypingTarget(target))) {
       e.preventDefault();
       e.stopImmediatePropagation();
       if (!e.repeat) {
@@ -720,6 +774,12 @@
           const first = results.findIndex((x) => x.grid);
           const image = first >= 0 ? first : results.findIndex((x) => x.img);
           if (image >= 0) select(image);
+        }
+        // Something was hidden: keep the selection in view.
+        if (!shown[toggle.name] && touched && current >= 0 && !isTypingTarget(target)) select(current);
+        if (toggle.name === "videos" && shown.videos) {
+          const video = results.findIndex((x) => x.isVideo);
+          if (video >= 0) select(video);
         }
       }
       return;
@@ -776,7 +836,7 @@
     }
   }
 
-  // ---------- Google toggles: AI summary and images ----------
+  // ---------- Google toggles: AI summary, images and videos ----------
 
   // `store` is the key in chrome.storage.local, shared by all Google domains.
   const TOGGLES = [
@@ -784,6 +844,7 @@
       name: "ai",
       key: "a",
       store: "showAiSummary",
+      initial: false,
       icon: "M12 2c.6 5.6 4.4 9.4 10 10-5.6.6-9.4 4.4-10 10-.6-5.6-4.4-9.4-10-10 5.6-.6 9.4-4.4 10-10z",
       labels: {
         en: "AI summary", es: "Resumen de IA", pt: "Resumo de IA", ca: "Resum d'IA",
@@ -794,15 +855,27 @@
       name: "images",
       key: "i",
       store: "showImages",
+      initial: false,
       icon: "M19 5v14H5V5h14m0-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-4.86 8.86-3 3.87L9 13.14 6 17h12l-3.86-5.14z",
       labels: {
         en: "Images", es: "Imágenes", pt: "Imagens", ca: "Imatges",
         fr: "Images", de: "Bilder", it: "Immagini",
       },
     },
+    {
+      name: "videos",
+      key: "v",
+      store: "showVideos",
+      initial: true,
+      icon: "M10 8v8l6-4-6-4zm9-5H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16H5V5h14v14z",
+      labels: {
+        en: "Videos", es: "Vídeos", pt: "Vídeos", ca: "Vídeos",
+        fr: "Vidéos", de: "Videos", it: "Video",
+      },
+    },
   ];
-  const shown = { ai: false, images: false };
-  let toggles = null; // { host, buttons: { ai, images } }
+  const shown = Object.fromEntries(TOGGLES.map((t) => [t.name, t.initial]));
+  let toggles = null; // { host, buttons: { ai, images, videos } }
 
   // AI summaries and image blocks only appear on the "All" tab.
   function isAllTab() {
@@ -826,6 +899,10 @@
         #rcnt [data-iu],
         #rso [data-snf][data-sncf="0,1"]:has(img)
       ) { display: none !important; }
+      /* The "Videos" and "Short videos" blocks, but not web results with a video. */
+      html[data-arrow-search-hide~="videos"] #rso > div:has([data-surl] [data-vll]):not(:has(a h3)) {
+        display: none !important;
+      }
       /* Let the text use the space the thumbnail leaves. */
       html[data-arrow-search-hide~="images"] #rso [data-snf]:has(~ [data-sncf="0,1"] img) {
         grid-column: 1 / -1 !important;
@@ -897,7 +974,12 @@
         [aria-checked="true"] .track::after {
           background: var(--on-thumb); transform: translateX(16px) scale(1.4);
         }
-        @media (max-width: 1620px) { .label { display: none; } }
+        @media (max-width: 1760px) {
+          :host { margin-left: 12px; }
+          .label { display: none; }
+          button { gap: 5px; padding: 0 5px; }
+          .track { margin-left: 0; }
+        }
         @media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; } }
       </style>`;
     const buttons = {};
@@ -942,11 +1024,11 @@
     addHidingStyle();
     applyHiding();
     chrome.storage.local.get(TOGGLES.map((t) => t.store)).then((saved) => {
-      for (const t of TOGGLES) setShown(t.name, saved[t.store]);
+      for (const t of TOGGLES) setShown(t.name, saved[t.store] ?? t.initial);
     });
     chrome.storage.onChanged.addListener((changes) => {
       for (const t of TOGGLES) {
-        if (changes[t.store]) setShown(t.name, changes[t.store].newValue);
+        if (changes[t.store]) setShown(t.name, changes[t.store].newValue ?? t.initial);
       }
     });
   }
@@ -1030,6 +1112,8 @@
     });
     window.addEventListener("pointerdown", () => { landLast = false; }, true);
     window.addEventListener("wheel", () => { landLast = false; scrollGoal = null; }, { passive: true });
+    // Keep the frame on its item when a strip inside the page scrolls.
+    document.addEventListener("scroll", (e) => { if (e.target !== document) draw(); }, { capture: true, passive: true });
     document.addEventListener("scrollend", () => { scrollGoal = null; });
     window.addEventListener("pageshow", schedule);
     refresh();

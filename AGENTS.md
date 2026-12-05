@@ -32,13 +32,13 @@ Keep the extension's files in the root: the folder is loaded directly as an unpa
 - **Selectors:** Google's class names change all the time. Use ids, `data-*` attributes, roles and measured sizes instead, as `SITE` and `cardFor` do.
 - **Refreshes:** `refresh()` rebuilds `results` whenever the page changes. An item's `key` element is what identifies it between refreshes, so it must be one the site doesn't replace.
 - **Order of handlers:** the script runs at `document_start` so its key handler comes before the site's, and so hidden parts never flash in.
-- **Real focus:** selecting an item focuses its link, so `Enter` and its modifiers behave natively. Maps and images go through the `proxy` link.
+- **Real focus:** selecting an item focuses its link, so `Enter` and its modifiers behave natively. Maps, images and videos go through the `proxy` link.
 - **Hidden map:** Google hides `#lu_map` with `visibility` but it keeps its size, so `isVisible` is the wrong test for it.
 - **Control and Command:** both are accepted for shortcuts, because remappers such as Karabiner can swap them before the browser sees the key.
 - **Clipboard:** `navigator.clipboard.write` must be called straight from the key press, with a promise for the image. Awaiting the image first loses the permission.
 - **Ads:** they are collapsed by clicking Google's own button. A second click undoes the first, hence the timer and the double check in `collapseAds`.
 - **Image downloads:** `background.js` can reach any HTTPS site. Keep its limits: only on the copy shortcut, public HTTPS addresses only, no cookies, no referrer.
-- **Saved settings:** `showAiSummary` and `showImages` (`chrome.storage.local`) and `arrow-search-hide-hints` (`localStorage`) are live user data. Keep them backward compatible.
+- **Saved settings:** `showAiSummary`, `showImages` and `showVideos` (`chrome.storage.local`) and `arrow-search-hide-hints` (`localStorage`) are live user data. Keep them backward compatible.
 - **Adding a site:** add it to `matches` in `manifest.json`, and give it selectors in `SITE` if it isn't a Google domain.
 
 ## Branches and pull requests
