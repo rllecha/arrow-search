@@ -26,15 +26,16 @@ make clean    # removes build output
 
 - `make check` and `make e2e` need Node.js. Pull requests run `make check` and the browser tests.
 - To try a change: load the repository folder at `chrome://extensions` (Developer mode → Load unpacked). After each edit, reload the extension there, then reload the search page.
-- The browser tests use imitations of Google and DuckDuckGo, so they can't notice when the real sites change. Check changes on the real pages too, and say so when reporting if you couldn't.
+- The browser tests use imitations of Google, so they can't notice when the real sites change. Check changes on the real pages too, and say so when reporting if you couldn't.
 
 ## Layout
 
 | Path | What it holds |
 |---|---|
 | `manifest.json` | Supported sites, permissions, entry points |
-| `content.js` | Everything on the page: finding results, selection, keys, hint bar, Google switches, ad collapsing |
+| `content.js` | Everything on the Google search page: finding results, selection, keys, hint bar, Google switches, ad collapsing |
 | `background.js` | Service worker that downloads an image when the user copies it |
+| `README.md`, `PRIVACY.md`, `STORE.md` | User documentation, the privacy policy, and the Chrome Web Store listing and permission justifications |
 | `icon.svg`, `icon-*.png` | The icon's source, and the sizes rendered from it that ship. Run `make icons` when the source changes |
 | `tests/*.spec.js` | Playwright tests, by area |
 | `tests/support/` | `test.js` (Chrome with the extension, fake network, helpers), `pages.js` (imitation search pages), `png.js` (makes test images), `package-extension.js` (runs `make zip` before the tests) |
@@ -56,12 +57,13 @@ Keep the extension's files in the root: the folder is loaded directly as an unpa
 - **Clipboard:** `navigator.clipboard.write` must be called straight from the key press, with a promise for the image. Awaiting the image first loses the permission.
 - **Ads:** they are collapsed by clicking Google's own button. A second click undoes the first, hence the timer and the double check in `collapseAds`.
 - **Image downloads:** `background.js` can reach any HTTPS site. Keep its limits: only on the copy shortcut, public HTTPS addresses only, no cookies, no referrer.
+- **Permissions:** the Chrome Web Store reviews every permission and host. Don't add one without a strong reason, and when one changes, update its justification in `STORE.md` and what `PRIVACY.md` says.
 - **Saved settings:** `showAiSummary`, `showImages` and `showVideos` (`chrome.storage.local`) and `arrow-search-hide-hints` (`localStorage`) are live user data. Keep them backward compatible.
-- **Adding a site:** add it to `matches` in `manifest.json`, and give it selectors in `SITE` if it isn't a Google domain.
+- **Adding a Google domain:** add it to `matches` in `manifest.json`, and to the list in `README.md` and `STORE.md`. Only Google is supported: all of `SITE` is Google's markup.
 
 ## Browser tests
 
-- **A feature without tests is not finished.** Don't open its pull request until they are written. Cover the normal use, each new shortcut or setting, and where it must do nothing (the search box, other tabs, DuckDuckGo).
+- **A feature without tests is not finished.** Don't open its pull request until they are written. Cover the normal use, each new shortcut or setting, and where it must do nothing (the search box, other tabs, other Google pages such as Maps).
 - Any other change in behaviour needs a test too. Fixes get one that fails without the fix.
 - Put tests in the spec for their area, or in a new `tests/<area>.spec.js` if none fits. Add any new markup they need to `tests/support/pages.js`.
 - The tests package the extension with `make zip` and load that, so they check what is released. `EXTENSION_DIR=<folder> npm test` tests another copy.

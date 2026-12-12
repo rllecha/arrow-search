@@ -1,5 +1,5 @@
 const { test, expect, GOOGLE } = require("./support/test");
-const { google, result, results, thumbnail, imageBlock, imagesTab, duckDuckGo } = require("./support/pages");
+const { google, result, results, thumbnail, imageBlock, imagesTab } = require("./support/pages");
 
 // Three pages of four results.
 const pages = (url) => {
@@ -286,14 +286,6 @@ test.describe("hint bar", () => {
     for (const name of ["ai", "images", "videos"]) {
       await expect(search.bar.locator(`[data-name="${name}"]`)).toBeHidden();
     }
-  });
-
-  test("on DuckDuckGo, has no Google hints", async ({ site, search }) => {
-    site.serve((url) => url.hostname === "duckduckgo.com", duckDuckGo());
-    await search.open("https://duckduckgo.com/?q=cats");
-    await expect(search.bar).toBeVisible();
-    await expect(search.bar.locator(".tabname")).toHaveCount(0);
-    await expect(search.bar.locator('[data-name="ai"]')).toBeHidden();
   });
 
   test("leaves out the less important hints in a narrow window", async ({ page, site, search }) => {

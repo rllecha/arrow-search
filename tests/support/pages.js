@@ -1,4 +1,4 @@
-// Small copies of Google's and DuckDuckGo's markup: only the ids, attributes and
+// Small copies of Google's markup: only the ids, attributes and
 // sizes the extension relies on. When a site changes its markup and content.js
 // follows, update these too.
 
@@ -154,43 +154,8 @@ const imagesTab = (original = (n) => `https://images.example.com/original-800x60
     </script>`);
 };
 
-// ---------- DuckDuckGo ----------
-
-const DUCK_STYLE = { style: "body { margin: 0 100px; }" };
-
-const duckResult = (n) => `
-  <article data-testid="result" class="result" id="r${n}">
-    <a data-testid="result-title-a" href="https://example.com/${n}">Result ${n}</a><p>Text of result ${n}</p>
-  </article>`;
-
-// "More results" adds three results to the same page, after a moment.
-const duckDuckGo = () => html(`
-  <input name="q" value="cats">
-  <article data-testid="ad" class="ad"><a data-testid="result-title-a" href="https://ads.example.com/">Ad</a></article>
-  <div id="list">${duckResult(1)}${duckResult(2)}${duckResult(3)}</div>
-  <button id="more-results">More results</button>
-  <script>
-    let last = 3;
-    document.getElementById("more-results").addEventListener("click", () => setTimeout(() => {
-      for (let i = 0; i < 3; i++) {
-        last++;
-        document.getElementById("list").insertAdjacentHTML("beforeend", ${JSON.stringify(duckResult("N"))}.replaceAll("N", last));
-      }
-    }, 150));
-  </script>`, DUCK_STYLE);
-
-const duckDuckGoHtml = (start) => {
-  const item = (n) => `<div class="result" id="r${n}"><h2><a class="result__a" href="https://example.com/${n}">Result ${n}</a></h2></div>`;
-  const nav = (label, s) => `<div class="nav-link"><form action="/html/"><input type="hidden" name="s" value="${s}"><input type="submit" value="${label}"></form></div>`;
-  return html(`
-    <form><input name="q" value="cats"></form>
-    <div class="result result--ad" id="ad"><h2><a class="result__a" href="https://ads.example.com/">Ad</a></h2></div>
-    ${item(start + 1)}${item(start + 2)}
-    ${start ? nav("Previous", start - 2) : ""}${nav("Next", start + 2)}`, DUCK_STYLE);
-};
-
 module.exports = {
   html, result, results, google, aiSummary, imageBlock, thumbnail, newsBlock, videoBlock, shortVideoBlock,
   wikipediaPanel, mapBlock, placePanel, placeList,
-  adBlock, imagesTab, duckDuckGo, duckDuckGoHtml,
+  adBlock, imagesTab,
 };
