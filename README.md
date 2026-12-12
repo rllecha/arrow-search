@@ -2,9 +2,9 @@
 
 A browser extension for browsing Google results with the arrow keys. It also hides the AI summary, images and videos, and collapses the ads.
 
-![A Google results page with the first result outlined, the switches beside the search box and the hint bar at the bottom](docs/screenshots/results.jpg)
+[![A Google results page with the first result outlined, the switches beside the search box and the hint bar at the bottom](docs/screenshots/results.jpg)](docs/screenshots/results.jpg)
 
-![The Images tab with a picture selected, and the hint bar offering to copy it](docs/screenshots/images-tab.jpg)
+[![The Images tab with a picture selected, and the hint bar offering to copy it](docs/screenshots/images-tab.jpg)](docs/screenshots/images-tab.jpg)
 
 ## Features
 
