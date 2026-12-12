@@ -1,34 +1,25 @@
 (() => {
   "use strict";
 
-  const isGoogle = location.hostname.startsWith("www.google.");
   const HINTS_KEY = "arrow-search-hide-hints";
   const LAND_LAST_KEY = "arrow-search-land-last"; // set when going back a page with ArrowUp
 
   // Ads live outside these selectors, so they are never selected.
-  const SITE = isGoogle
-    ? {
-        links: "#search a h3, #botstuff a h3",
-        map: "#lu_map", // Google Maps preview
-        grid: "#rcnt [data-iu]", // the "Images" block
-        tile: "[data-preview-id]", // one image in it
-        wiki: '#rhs [data-attrid$="description" i] a[href*=".wikipedia.org/"]', // source of the side panel's text
-        places: "#rcnt [data-ullb]", // a "Locations" list: a map with places under it
-        video: "#rso > div:not(:has(a h3)) [data-surl]:has([data-vll])", // in "Videos" and "Short videos"
-        news: "#rcnt [data-news-doc-id]", // a story in "Top stories" or on the News tab
-        photo: "#rcnt [data-docid][data-lpage]", // a picture on the Images tab
-        thumb: '[data-snf][data-sncf="0,1"] img', // pictures beside a result
-        root: "#rso, #search, #botstuff",
-        next: "#pnnext",
-        prev: "#pnprev",
-      }
-    : {
-        links:
-          'article[data-testid="result"] a[data-testid="result-title-a"], .result:not(.result--ad) a.result__a',
-        root: "body",
-        next: '#more-results, .nav-link input[type="submit"][value="Next"]',
-        prev: '.nav-link input[type="submit"][value="Previous"]',
-      };
+  const SITE = {
+    links: "#search a h3, #botstuff a h3",
+    map: "#lu_map", // Google Maps preview
+    grid: "#rcnt [data-iu]", // the "Images" block
+    tile: "[data-preview-id]", // one image in it
+    wiki: '#rhs [data-attrid$="description" i] a[href*=".wikipedia.org/"]', // source of the side panel's text
+    places: "#rcnt [data-ullb]", // a "Locations" list: a map with places under it
+    video: "#rso > div:not(:has(a h3)) [data-surl]:has([data-vll])", // in "Videos" and "Short videos"
+    news: "#rcnt [data-news-doc-id]", // a story in "Top stories" or on the News tab
+    photo: "#rcnt [data-docid][data-lpage]", // a picture on the Images tab
+    thumb: '[data-snf][data-sncf="0,1"] img', // pictures beside a result
+    root: "#rso, #search, #botstuff",
+    next: "#pnnext",
+    prev: "#pnprev",
+  };
 
   // Everything the arrows can select, in page order:
   //   { key, box, link }                     a web result
@@ -50,13 +41,12 @@
   let scrollGoal = null; // where a smooth scroll in progress will end
   let ui = null;
   let landLast = false; // keep the last result selected until the page has loaded
-  let advanceUntil = 0; // while in the future, jump to the next result once it loads
 
   // ---------- finding results ----------
 
   function isImagePage() {
     const p = new URLSearchParams(location.search);
-    return p.get("udm") === "2" || p.get("tbm") === "isch" || p.get("iax") === "images";
+    return p.get("udm") === "2" || p.get("tbm") === "isch";
   }
 
   function isVisible(el) {
@@ -83,7 +73,7 @@
   // Google hides #lu_map (visibility) once its interactive map covers it, but the
   // element keeps its size and position, so only the size tells if a map is there.
   function findMap() {
-    if (!SITE.map || !isAllTab()) return null;
+    if (!isAllTab()) return null;
     return (
       [...document.querySelectorAll(SITE.map)].find((el) => el.offsetWidth > 60 && el.offsetHeight > 40) || null
     );
@@ -109,7 +99,7 @@
   // The side panel's description, which opens its Wikipedia article. Google keeps a
   // second, hidden link for the folded text, so the block is the key.
   function wikiText() {
-    if (!SITE.wiki || !isAllTab()) return null;
+    if (!isAllTab()) return null;
     const link = [...document.querySelectorAll(SITE.wiki)].find(isVisible);
     const box = link?.closest("[data-attrid]");
     return link ? { key: box, box, link, isPanel: true } : null;
@@ -146,7 +136,7 @@
   // "Locations" lists: the map searches Google Maps for the same words, and each
   // place opens by name and address. Closed lists have no size, so they are skipped.
   function placeLists() {
-    if (!SITE.places || !isAllTab()) return [];
+    if (!isAllTab()) return [];
     const q = new URLSearchParams(location.search).get("q") || "";
     return [...document.querySelectorAll(SITE.places)].flatMap((list) => {
       // Google swaps the map's picture for an interactive one, so the list is the key.
@@ -188,7 +178,7 @@
 
   // Both return nothing while images are switched off, since hidden images have no size.
   function imageTiles() {
-    if (!SITE.grid || !isAllTab()) return [];
+    if (!isAllTab()) return [];
     return [...document.querySelectorAll(SITE.grid)]
       .filter((grid) => !grid.closest("#rhs"))
       .flatMap((grid) =>
@@ -202,7 +192,7 @@
   }
 
   function newsStories() {
-    if (!SITE.news || isImagePage()) return [];
+    if (isImagePage()) return [];
     const links = [...document.querySelectorAll(SITE.news)]
       .filter((story) => !story.closest("#rhs"))
       .map((story) => [...story.querySelectorAll("a[href]")].find((a) => a.querySelector('[role="heading"]')))
@@ -216,7 +206,7 @@
   }
 
   function videos() {
-    if (!SITE.video || !isAllTab()) return [];
+    if (!isAllTab()) return [];
     return [...document.querySelectorAll(SITE.video)].flatMap((video) => {
       const url = video.getAttribute("data-surl");
       // The element itself has no box (display: contents); its parent is the tile.
@@ -238,17 +228,15 @@
   }
 
   function thumbsIn(box, link) {
-    if (!SITE.thumb || !isAllTab()) return [];
+    if (!isAllTab()) return [];
     return [...box.querySelectorAll(SITE.thumb)]
       .filter((img) => img.offsetWidth >= 40)
       .map((img) => ({ key: img, box: img, url: img.closest("a[href]")?.href || link.href, img, thumbOf: link }));
   }
 
   function refresh() {
-    if (isGoogle) {
-      applyHiding();
-      placeToggles();
-    }
+    applyHiding();
+    placeToggles();
     const previous = results[current];
     let links = [];
     if (!isImagePage()) {
@@ -256,7 +244,7 @@
         .map((el) => el.closest("a[href]"))
         .filter((a, i, all) => a && all.indexOf(a) === i && isVisible(a));
     }
-    results = isGoogle && isImagePage() ? photos() : links.flatMap((link) => {
+    results = isImagePage() ? photos() : links.flatMap((link) => {
       const box = cardFor(link, links);
       return [{ key: link, link, box }, ...thumbsIn(box, link)];
     });
@@ -299,13 +287,6 @@
       return;
     }
 
-    if (Date.now() < advanceUntil && kept >= 0 && current < results.length - 1) {
-      advanceUntil = 0;
-      if (!isTypingTarget(document.activeElement)) {
-        select(current + 1);
-        return;
-      }
-    }
     draw();
   }
 
@@ -373,7 +354,7 @@
         <span class="toggle" data-name="ai" hidden><kbd>⌃</kbd><kbd>A</kbd>Toggle AI</span>
         <span class="toggle" data-name="images" hidden><kbd>⌃</kbd><kbd>I</kbd>Toggle images</span>
         <span class="toggle" data-name="videos" hidden><kbd>⌃</kbd><kbd>V</kbd>Toggle videos</span>
-        ${isGoogle ? '<span class="extra"><kbd class="tabkey"></kbd><span class="tabname"></span></span>' : ""}
+        <span class="extra"><kbd class="tabkey"></kbd><span class="tabname"></span></span>
         <span class="copy" hidden><kbd>⌃</kbd><kbd>C</kbd>Copy</span>
         <span class="extra"><kbd>H</kbd>Hide</span>
       </div>`;
@@ -410,10 +391,8 @@
     ui.chip.textContent = note;
     ui.chip.classList.toggle("right", !!item.isRow || (!!item.isVideo && item.box.offsetWidth > 400)); // keep the place's name readable
     ui.copy.hidden = !item.img;
-    if (ui.tabName) {
-      ui.tabKey.textContent = isImagePage() ? "R" : "I";
-      ui.tabName.textContent = isImagePage() ? "Results" : "Images tab";
-    }
+    ui.tabKey.textContent = isImagePage() ? "R" : "I";
+    ui.tabName.textContent = isImagePage() ? "Results" : "Images tab";
     const r = item.box.getBoundingClientRect();
     const pad = item.img ? 5 : 10;
     Object.assign(ui.ring.style, {
@@ -706,7 +685,6 @@
 
   // Returns true when the key was handled and the page must not see it.
   function handleKey(e) {
-    if (e.key !== "ArrowDown") advanceUntil = 0;
     let next;
     switch (e.key) {
       case "ArrowDown":
@@ -716,19 +694,15 @@
           return true;
         }
         // Last result: go to the next page. Holding the key down stops here.
-        if (Date.now() < advanceUntil) return true; // already loading
-        if (e.repeat || !clickIfPresent(SITE.next)) return false;
-        // DuckDuckGo appends the next page in place, so refresh() moves on to it.
-        if (!isGoogle) advanceUntil = Date.now() + 5000;
-        return true;
+        return !e.repeat && clickIfPresent(SITE.next);
       case "ArrowUp":
         next = vertical(-1);
         if (next >= 0) {
           select(next, e.repeat);
           return true;
         }
-        // First result: go to the previous Google page, landing on its last result.
-        if (!isGoogle || e.repeat || !document.querySelector(SITE.prev)) return false;
+        // First result: go to the previous page, landing on its last result.
+        if (e.repeat || !document.querySelector(SITE.prev)) return false;
         sessionStorage.setItem(LAND_LAST_KEY, String(Date.now()));
         return clickIfPresent(SITE.prev);
       case "ArrowRight":
@@ -747,7 +721,7 @@
       case "r":
       case "R":
         // I opens the Images tab, R goes back to the results.
-        if (!isGoogle || e.repeat || isImagePage() !== (e.key.toLowerCase() === "r")) return false;
+        if (e.repeat || isImagePage() !== (e.key.toLowerCase() === "r")) return false;
         switchImagesTab();
         return true;
       case "h":
@@ -898,7 +872,7 @@
   // AI summaries and image blocks only appear on the "All" tab.
   function isAllTab() {
     const p = new URLSearchParams(location.search);
-    return isGoogle && !p.get("udm") && !p.get("tbm");
+    return !p.get("udm") && !p.get("tbm");
   }
 
   // Plain CSS, added before the page renders, so hidden parts never flash in.
@@ -1038,18 +1012,16 @@
     toggles.host.toggleAttribute("dark", isDarkPage());
   }
 
-  if (isGoogle) {
-    addHidingStyle();
-    applyHiding();
-    chrome.storage.local.get(TOGGLES.map((t) => t.store)).then((saved) => {
-      for (const t of TOGGLES) setShown(t.name, saved[t.store] ?? t.initial);
-    });
-    chrome.storage.onChanged.addListener((changes) => {
-      for (const t of TOGGLES) {
-        if (changes[t.store]) setShown(t.name, changes[t.store].newValue ?? t.initial);
-      }
-    });
-  }
+  addHidingStyle();
+  applyHiding();
+  chrome.storage.local.get(TOGGLES.map((t) => t.store)).then((saved) => {
+    for (const t of TOGGLES) setShown(t.name, saved[t.store] ?? t.initial);
+  });
+  chrome.storage.onChanged.addListener((changes) => {
+    for (const t of TOGGLES) {
+      if (changes[t.store]) setShown(t.name, changes[t.store].newValue ?? t.initial);
+    }
+  });
 
   // ---------- collapsing sponsored results ----------
 
@@ -1106,7 +1078,7 @@
     }
   }
 
-  if (isGoogle) addAdStyle();
+  addAdStyle();
 
   // ---------- start ----------
 
@@ -1135,10 +1107,8 @@
     document.addEventListener("scrollend", () => { scrollGoal = null; });
     window.addEventListener("pageshow", schedule);
     refresh();
-    if (isGoogle) {
-      collapseAds();
-      window.addEventListener("load", collapseAds);
-    }
+    collapseAds();
+    window.addEventListener("load", collapseAds);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

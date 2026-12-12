@@ -4,3 +4,8 @@ notes.md
 node_modules/
 test-results/
 playwright-report/
+
+# Chrome Web Store listing notes, kept locally
+STORE.md
+# Claude Code instructions, kept locally (they include AGENTS.md)
+CLAUDE.md
