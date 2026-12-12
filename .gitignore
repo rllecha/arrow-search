@@ -4,3 +4,6 @@ notes.md
 node_modules/
 test-results/
 playwright-report/
+
+# Chrome Web Store listing notes, kept locally
+STORE.md

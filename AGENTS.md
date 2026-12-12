@@ -35,7 +35,7 @@ make clean    # removes build output
 | `manifest.json` | Supported sites, permissions, entry points |
 | `content.js` | Everything on the Google search page: finding results, selection, keys, hint bar, Google switches, ad collapsing |
 | `background.js` | Service worker that downloads an image when the user copies it |
-| `README.md`, `PRIVACY.md`, `STORE.md`, `LICENSE` | User documentation, the privacy policy, the Chrome Web Store listing and permission justifications, and the MIT licence |
+| `README.md`, `PRIVACY.md`, `LICENSE` | User documentation, the privacy policy and the MIT licence |
 | `docs/screenshots/` | Screenshots for the README and the store listing (not shipped) |
 | `icon.svg`, `icon-*.png` | The icon's source, and the sizes rendered from it that ship. Run `make icons` when the source changes |
 | `tests/*.spec.js` | Playwright tests, by area |
@@ -58,9 +58,9 @@ Keep the extension's files in the root: the folder is loaded directly as an unpa
 - **Clipboard:** `navigator.clipboard.write` must be called straight from the key press, with a promise for the image. Awaiting the image first loses the permission.
 - **Ads:** they are collapsed by clicking Google's own button. A second click undoes the first, hence the timer and the double check in `collapseAds`.
 - **Image downloads:** `background.js` can reach any HTTPS site. Keep its limits: only on the copy shortcut, public HTTPS addresses only, no cookies, no referrer.
-- **Permissions:** the Chrome Web Store reviews every permission and host. Don't add one without a strong reason, and when one changes, update its justification in `STORE.md` and what `PRIVACY.md` says.
+- **Permissions:** the Chrome Web Store reviews every permission and host. Don't add one without a strong reason, and when one changes, update what `PRIVACY.md` says, and the permission justifications in the Chrome Web Store dashboard.
 - **Saved settings:** `showAiSummary`, `showImages` and `showVideos` (`chrome.storage.local`) and `arrow-search-hide-hints` (`localStorage`) are live user data. Keep them backward compatible.
-- **Adding a Google domain:** add it to `matches` in `manifest.json`, and to the list in `README.md` and `STORE.md`. Only Google is supported: all of `SITE` is Google's markup.
+- **Adding a Google domain:** add it to `matches` in `manifest.json`, and to the list in `README.md`. Only Google is supported: all of `SITE` is Google's markup.
 
 ## Browser tests
 
