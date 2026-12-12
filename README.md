@@ -2,6 +2,10 @@
 
 A browser extension for browsing Google results with the arrow keys. It also hides the AI summary, images and videos, and collapses the ads.
 
+![A Google results page with the first result outlined, the switches beside the search box and the hint bar at the bottom](docs/screenshots/results.jpg)
+
+![The Images tab with a picture selected, and the hint bar offering to copy it](docs/screenshots/images-tab.jpg)
+
 ## Features
 
 - **Arrow-key browsing:** the selected result is outlined, and `Enter` opens it. Ads are never selected.
@@ -54,3 +58,7 @@ The extension asks for access to all HTTPS sites because copying an image can me
 ## Contributing
 
 Commits must follow [Conventional Commits](https://www.conventionalcommits.org) (e.g. `feat: support Bing results`), because releases are made from them automatically. See [AGENTS.md](AGENTS.md) for the project layout, commit rules and release process.
+
+## License
+
+[MIT](LICENSE)

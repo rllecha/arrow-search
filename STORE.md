@@ -42,7 +42,7 @@ Upload `arrow-search.zip` from the latest [release](https://github.com/rllecha/a
 **Images** (still to make):
 
 - Icon: `icon-128.png`
-- Screenshots: 1 to 5, 1280×800 or 640×400. Suggested: a results page with a result outlined and the hint bar; the AI summary switches beside the search box; an image selected in an image block.
+- Screenshots: 1 to 5, 1280×800 or 640×400. `docs/screenshots/results.jpg` is already 1280×800; `images-tab.jpg` (1288×924) must be cropped or retaken at that size.
 - Small promo tile: 440×280 (required)
 
 ## Privacy practices

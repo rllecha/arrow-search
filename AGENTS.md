@@ -35,7 +35,8 @@ make clean    # removes build output
 | `manifest.json` | Supported sites, permissions, entry points |
 | `content.js` | Everything on the Google search page: finding results, selection, keys, hint bar, Google switches, ad collapsing |
 | `background.js` | Service worker that downloads an image when the user copies it |
-| `README.md`, `PRIVACY.md`, `STORE.md` | User documentation, the privacy policy, and the Chrome Web Store listing and permission justifications |
+| `README.md`, `PRIVACY.md`, `STORE.md`, `LICENSE` | User documentation, the privacy policy, the Chrome Web Store listing and permission justifications, and the MIT licence |
+| `docs/screenshots/` | Screenshots for the README and the store listing (not shipped) |
 | `icon.svg`, `icon-*.png` | The icon's source, and the sizes rendered from it that ship. Run `make icons` when the source changes |
 | `tests/*.spec.js` | Playwright tests, by area |
 | `tests/support/` | `test.js` (Chrome with the extension, fake network, helpers), `pages.js` (imitation search pages), `png.js` (makes test images), `package-extension.js` (runs `make zip` before the tests) |
