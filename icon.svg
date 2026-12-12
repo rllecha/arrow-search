@@ -1,8 +1,11 @@
 <!-- Source of icon-*.png, which are what the extension uses: Chrome doesn't accept SVG icons -->
+<!-- A list of results with the selected one outlined, as the extension draws it -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <rect x="4" y="4" width="120" height="120" rx="28" fill="#0b57d0"/>
-  <g fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="52" cy="52" r="25"/>
-    <path d="M70 70 L101 101 M101 75 V101 H75"/>
+  <g fill="#fff">
+    <rect x="30" y="24" width="68" height="12" rx="6" opacity=".5"/>
+    <rect x="36" y="58" width="56" height="12" rx="6"/>
+    <rect x="30" y="92" width="68" height="12" rx="6" opacity=".5"/>
   </g>
+  <rect x="20" y="45" width="88" height="38" rx="13" fill="none" stroke="#fff" stroke-width="7"/>
 </svg>
