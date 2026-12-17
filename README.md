@@ -75,7 +75,7 @@ The extension asks for access to all HTTPS sites because copying an image can me
 
 ## Contributing
 
-Commits must follow [Conventional Commits](https://www.conventionalcommits.org) (e.g. `feat: support Bing results`), because releases are made from them automatically. See [AGENTS.md](AGENTS.md) for the project layout, commit rules and release process.
+Commits must follow [Conventional Commits](https://www.conventionalcommits.org) (e.g. `feat: add a shortcut for the News tab`), because releases are made from them automatically. See [AGENTS.md](AGENTS.md) for the project layout, commit rules and release process.
 
 ## License
 
