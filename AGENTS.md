@@ -117,6 +117,8 @@ Releases are automatic. Never create tags or releases by hand. The one exception
 
 The browser tests also run on every push to `main`, but a release doesn't wait for them, so they must pass on the pull request first.
 
-The git tag is the real version. `make` writes it into the packaged manifest; after publishing, the workflow also commits it to `manifest.json` on `main`, so the folder loaded unpacked shows it too. Don't bump it by hand. That commit is the only one made directly on `main`.
+The git tag is the real version. `make` writes it into the packaged manifest, which is what the Chrome Web Store and the releases get. `manifest.json` in the repository stays at `0.0.0`, so a folder loaded unpacked shows that it's a development copy. Don't set a version in it by hand.
+
+`main` is protected by a ruleset: changes reach it only through a squash-merged pull request whose checks and browser tests pass. Force-pushing to it and deleting it are blocked too.
 
 To preview what the next release would be: `tools/next-release.sh notes.md`.

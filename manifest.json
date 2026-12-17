@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Arrow Search",
-  "version": "2.0.1",
+  "version": "0.0.0",
   "minimum_chrome_version": "105",
   "homepage_url": "https://github.com/rllecha/arrow-search",
   "description": "Browse Google results with the arrow keys, hide the AI summary, images and videos, and collapse sponsored results.",
