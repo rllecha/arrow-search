@@ -44,7 +44,6 @@ Google Search on these sites:
 | google.com | Worldwide |
 | google.co.uk | United Kingdom |
 | google.es | Spain |
-| google.cat | Catalan language |
 | google.fr | France |
 | google.de | Germany |
 | google.it | Italy |
