@@ -15,8 +15,10 @@ test("runs on Google only", async ({ worker }) => {
 });
 
 // Every permission shows a warning or needs a justification in the store, so the list is fixed.
+// clipboardWrite is needed: without it, the copy shortcut fails in real Chrome, though the
+// tests can't tell, since they grant the clipboard permission to the page themselves.
 test("asks only for the permissions it needs", async ({ worker }) => {
   const manifest = await worker.evaluate(() => chrome.runtime.getManifest());
-  expect(manifest.permissions).toEqual(["storage"]);
+  expect(manifest.permissions).toEqual(["storage", "clipboardWrite"]);
   expect(manifest.host_permissions).toEqual(["https://*/*"]);
 });
