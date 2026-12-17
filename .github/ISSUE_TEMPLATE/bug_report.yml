@@ -1,0 +1,91 @@
+name: Bug report
+description: Something on a Google results page doesn't work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting it. Google changes its pages often, and some changes reach only some people, so the address and a screenshot help most.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+      placeholder: |
+        I pressed ↓ on the Images tab. I expected the next picture to be outlined, but the page scrolled instead.
+    validations:
+      required: true
+
+  - type: input
+    id: address
+    attributes:
+      label: Google address
+      description: The address of the results page, or at least its domain and what you searched for.
+      placeholder: https://www.google.es/search?q=espresso&udm=2
+    validations:
+      required: true
+
+  - type: dropdown
+    id: tab
+    attributes:
+      label: Tab
+      description: Which tab of the results page you were on.
+      options:
+        - All
+        - Images
+        - News
+        - Videos
+        - Short videos
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: feature
+    attributes:
+      label: Feature
+      description: The part of Arrow Search that misbehaves.
+      multiple: true
+      options:
+        - Moving with the arrow keys
+        - Opening a result (Enter)
+        - Copying an image (Ctrl+C)
+        - The AI summary, images or videos switches
+        - Collapsing sponsored results
+        - The hint bar
+        - Other shortcuts
+        - Something else
+    validations:
+      required: true
+
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      description: Shown at chrome://settings/help, or the browser's own About page.
+      placeholder: Chrome 158, Brave 1.100, Edge 158…
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Arrow Search version
+      description: Shown at chrome://extensions.
+      placeholder: "1.0.2"
+    validations:
+      required: true
+
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot
+      description: If the page looks wrong, drag a screenshot here. Hide anything private first.
+
+  - type: textarea
+    id: console
+    attributes:
+      label: Console messages
+      description: Optional. Open the browser's console on the page (Cmd+Option+J on a Mac, Ctrl+Shift+J elsewhere) and paste any lines that start with "[Arrow Search]".
+      render: text

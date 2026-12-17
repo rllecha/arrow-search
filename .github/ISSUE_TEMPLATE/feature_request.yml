@@ -1,0 +1,42 @@
+name: Feature idea
+description: Suggest something Arrow Search could do on Google's results pages.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Arrow Search has one purpose: using Google's results pages from the keyboard, and hiding parts of them. Other search engines, new permissions and anything that sends data out of the browser are out of scope. See [CONTRIBUTING.md](https://github.com/rllecha/arrow-search/blob/main/CONTRIBUTING.md).
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: The task you're trying to do, and what gets in the way today.
+      placeholder: I'd like to open the News tab from the keyboard, the way I opens the Images tab.
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: How it could work
+      description: The shortcut, switch or behaviour you have in mind, and on which Google pages or tabs.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do now
+      description: Optional. How you work around it today, or other ways it could be solved.
+
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - label: It's about Google's search results pages.
+          required: true
+        - label: It doesn't need data to leave the browser.
+          required: true
+        - label: I'd like to send a pull request for it myself.

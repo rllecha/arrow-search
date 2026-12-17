@@ -35,7 +35,7 @@ make clean    # removes build output
 | `manifest.json` | Supported sites, permissions, entry points |
 | `content.js` | Everything on the Google search page: finding results, selection, keys, hint bar, Google switches, ad collapsing |
 | `background.js` | Service worker that downloads an image when the user copies it |
-| `README.md`, `PRIVACY.md`, `LICENSE` | User documentation, the privacy policy and the MIT licence |
+| `README.md`, `PRIVACY.md`, `LICENSE`, `CONTRIBUTING.md` | User documentation, the privacy policy, the MIT licence and the guide for outside contributors |
 | `docs/screenshots/` | The images for the README and the Chrome Web Store listing: screenshots at the store's 1280×800, and the 440×280 promo tile drawn by `tools/render-promo.swift` (not shipped) |
 | `icon.svg`, `icon-*.png` | The icon's source, and the sizes rendered from it that ship. Run `make icons` when the source changes |
 | `tests/*.spec.js` | Playwright tests, by area |
@@ -44,6 +44,7 @@ make clean    # removes build output
 | `Makefile` | Packaging and checks; lists the files that ship |
 | `tools/*.sh`, `tools/render-promo.swift`, `.githooks/` | Commit-message checks, release versioning (tested by `tools/test-release.sh`), icon and promo tile rendering |
 | `.github/workflows/` | `release.yml` (continuous delivery), `checks.yml` (pull request checks), `browser-tests.yml` (Playwright, must pass before merging) |
+| `.github/ISSUE_TEMPLATE/` | The issue forms (bug report, feature idea) and the chooser's links. Keep them in step with `CONTRIBUTING.md` |
 
 Keep the extension's files in the root: the folder is loaded directly as an unpacked extension. A new file that ships must also be added to the `Makefile`.
 
