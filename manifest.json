@@ -3,6 +3,7 @@
   "name": "Arrow Search",
   "version": "2.0.1",
   "minimum_chrome_version": "105",
+  "homepage_url": "https://github.com/rllecha/arrow-search",
   "description": "Browse Google results with the arrow keys, hide the AI summary, images and videos, and collapse sponsored results.",
   "icons": {
     "16": "icon-16.png",
@@ -29,8 +30,7 @@
     }
   ],
   "permissions": [
-    "storage",
-    "clipboardWrite"
+    "storage"
   ],
   "host_permissions": [
     "https://*/*"

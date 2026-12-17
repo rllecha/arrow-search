@@ -13,3 +13,10 @@ test("runs on Google only", async ({ worker }) => {
   const matches = await worker.evaluate(() => chrome.runtime.getManifest().content_scripts.flatMap((s) => s.matches));
   for (const pattern of matches) expect(pattern).toMatch(/^https:\/\/www\.google\.[a-z.]+\/search\*$/);
 });
+
+// Every permission shows a warning or needs a justification in the store, so the list is fixed.
+test("asks only for the permissions it needs", async ({ worker }) => {
+  const manifest = await worker.evaluate(() => chrome.runtime.getManifest());
+  expect(manifest.permissions).toEqual(["storage"]);
+  expect(manifest.host_permissions).toEqual(["https://*/*"]);
+});
