@@ -61,7 +61,7 @@ Keep the extension's files in the root: the folder is loaded directly as an unpa
 - **Image downloads:** `background.js` can reach any HTTPS site. Keep its limits: only on the copy shortcut, public HTTPS addresses only, no cookies, no referrer.
 - **Permissions:** the Chrome Web Store reviews every permission and host. Don't add one without a strong reason, and when one changes, update what `PRIVACY.md` says, and the permission justifications in the Chrome Web Store dashboard.
 - **Saved settings:** `showAiSummary`, `showImages` and `showVideos` (`chrome.storage.local`) and `arrow-search-hide-hints` (`localStorage`) are live user data. Keep them backward compatible.
-- **Adding a Google domain:** add it to `matches` in `manifest.json`, and to the list in `README.md`. Only Google is supported: all of `SITE` is Google's markup.
+- **Adding a Google domain:** add it to `matches` in `manifest.json`, and to the table under "Supported sites" in `README.md`. The store description doesn't list the domains (the store counts lists of places as keyword spam), so it needs no change. Only Google is supported: all of `SITE` is Google's markup.
 
 ## Browser tests
 
