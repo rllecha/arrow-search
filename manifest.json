@@ -30,7 +30,8 @@
     }
   ],
   "permissions": [
-    "storage"
+    "storage",
+    "clipboardWrite"
   ],
   "host_permissions": [
     "https://*/*"
