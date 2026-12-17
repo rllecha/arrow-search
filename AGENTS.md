@@ -43,8 +43,8 @@ make clean    # removes build output
 | `tests/support/` | `test.js` (Chrome with the extension, fake network, helpers), `pages.js` (imitation search pages), `png.js` (makes test images), `package-extension.js` (runs `make zip` before the tests) |
 | `playwright.config.js`, `package.json` | Playwright's settings, and the only npm dependency |
 | `Makefile` | Packaging and checks; lists the files that ship |
-| `tools/*.sh`, `tools/render-promo.swift`, `.githooks/` | Commit-message checks, release versioning (tested by `tools/test-release.sh`), icon and promo tile rendering, and the Pages site (`tools/build-pages.sh`) |
-| `.github/workflows/` | `release.yml` (continuous delivery), `checks.yml` (pull request checks), `browser-tests.yml` (Playwright, must pass before merging), `pages.yml` (publishes `PRIVACY.md` to GitHub Pages after each release) |
+| `tools/*.sh`, `tools/render-promo.swift`, `.githooks/` | Commit-message checks, release versioning (tested by `tools/test-release.sh`), icon and promo tile rendering |
+| `.github/workflows/` | `release.yml` (continuous delivery), `checks.yml` (pull request checks), `browser-tests.yml` (Playwright, must pass before merging) |
 
 Keep the extension's files in the root: the folder is loaded directly as an unpacked extension. A new file that ships must also be added to the `Makefile`.
 
@@ -113,8 +113,7 @@ Releases are automatic. Never create tags or releases by hand. The one exception
 
 1. checks every new commit's message (`tools/check-commits.sh`),
 2. works out the next version from the commits since the last `v*` tag (`tools/next-release.sh`),
-3. if a release is due, checks the syntax, packages the extension, tags the commit `vX.Y.Z` and publishes release `vX.Y.Z`, with `arrow-search.zip` attached and notes listed from the commit messages,
-4. publishes `PRIVACY.md` to GitHub Pages (`pages.yml`), at the privacy policy address the Chrome Web Store listing links to. A change to it alone makes no release, so run the Pages workflow by hand to publish it sooner.
+3. if a release is due, checks the syntax, packages the extension, tags the commit `vX.Y.Z` and publishes release `vX.Y.Z`, with `arrow-search.zip` attached and notes listed from the commit messages.
 
 The browser tests also run on every push to `main`, but a release doesn't wait for them, so they must pass on the pull request first.
 
