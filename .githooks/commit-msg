@@ -1,0 +1,15 @@
+#!/bin/bash
+# Rejects commits whose message doesn't follow Conventional Commits.
+# Enabled for this clone by `make` (git config core.hooksPath .githooks).
+source "$(git rev-parse --show-toplevel)/tools/commit-format.sh"
+
+subject=$(grep -v '^#' "$1" | head -n 1)
+# Leave fixup!/squash! commits alone; they disappear in an interactive rebase
+[[ $subject =~ ^(fixup|squash|amend)!\  ]] && exit 0
+
+if ! is_conventional "$subject"; then
+    echo "✗ Commit message rejected: \"$subject\"" >&2
+    echo >&2
+    commit_format_help >&2
+    exit 1
+fi
