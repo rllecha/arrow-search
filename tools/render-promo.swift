@@ -39,7 +39,7 @@ text("Browse search results", NSFont.systemFont(ofSize: 16, weight: .medium), co
 text("with the arrow keys", NSFont.systemFont(ofSize: 16, weight: .medium), color(0x474747), 178, 134)
 
 // Key caps along the bottom, like the hint bar
-let keys = ["↑", "↓", "←", "→", "↵"]
+let keys = ["↑", "↓", "←", "→"]
 let cap: CGFloat = 44, gap: CGFloat = 12
 var x = (CGFloat(W) - CGFloat(keys.count) * cap - CGFloat(keys.count - 1) * gap) / 2
 for k in keys {
