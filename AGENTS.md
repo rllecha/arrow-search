@@ -44,6 +44,7 @@ make clean    # removes build output
 | `Makefile` | Packaging and checks; lists the files that ship |
 | `tools/*.sh`, `tools/render-promo.swift`, `.githooks/` | Commit-message checks, release versioning (tested by `tools/test-release.sh`), icon and promo tile rendering |
 | `.github/workflows/` | `release.yml` (continuous delivery), `checks.yml` (pull request checks), `browser-tests.yml` (Playwright, must pass before merging) |
+| `.github/ISSUE_TEMPLATE/` | The issue forms (bug report, feature idea) and the chooser's links. Keep them in step with `CONTRIBUTING.md` |
 
 Keep the extension's files in the root: the folder is loaded directly as an unpacked extension. A new file that ships must also be added to the `Makefile`.
 

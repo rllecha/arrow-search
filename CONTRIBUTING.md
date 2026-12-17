@@ -4,7 +4,7 @@ Thanks for helping. Arrow Search is a small extension kept by one maintainer, so
 
 ## Reporting a problem
 
-Open an [issue](https://github.com/rllecha/arrow-search/issues) with:
+Open a [bug report](https://github.com/rllecha/arrow-search/issues/new?template=bug_report.yml). Its form asks for:
 
 - what you did, what you expected and what happened instead
 - the Google address you were on, such as `google.es`, and the tab (All, Images, News…)
@@ -15,7 +15,7 @@ Google changes its pages often, and some changes reach only some people. If some
 
 ## Suggesting a feature
 
-Open an issue before writing code, so we can agree it fits. Arrow Search has one purpose: using Google's results pages from the keyboard, and hiding parts of them. Some things are out of scope:
+Open a [feature idea](https://github.com/rllecha/arrow-search/issues/new?template=feature_request.yml) before writing code, so we can agree it fits. Arrow Search has one purpose: using Google's results pages from the keyboard, and hiding parts of them. Some things are out of scope:
 
 - **Other search engines.** The extension only supports Google.
 - **New permissions,** unless there's no other way. Every permission is reviewed by the Chrome Web Store and shown to users when they install.
