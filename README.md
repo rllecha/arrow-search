@@ -37,7 +37,19 @@ A browser extension for browsing Google results with the arrow keys. It also hid
 
 ## Supported sites
 
-Google search on google.com, .es, .cat, .co.uk, .fr, .de, .it and .pt. Other Google pages, such as Maps and Gmail, are left alone.
+Google Search on these sites:
+
+| Site | For |
+|---|---|
+| google.com | Worldwide |
+| google.co.uk | United Kingdom |
+| google.es | Spain |
+| google.fr | France |
+| google.de | Germany |
+| google.it | Italy |
+| google.pt | Portugal |
+
+Other Google pages, such as Maps and Gmail, are left alone.
 
 ## Install
 
