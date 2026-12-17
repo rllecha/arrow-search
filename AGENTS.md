@@ -79,7 +79,7 @@ Keep the extension's files in the root: the folder is loaded directly as an unpa
 
 After the initial commit, never commit or push directly to `main`: every push to `main` can publish a release.
 
-1. Branch from an up-to-date `main`. Name the branch after the change: `feat/bing-results`, `fix/map-selection`, `ci/pr-checks`.
+1. Branch from an up-to-date `main`. Name the branch after the change: `feat/news-tab-shortcut`, `fix/map-selection`, `ci/pr-checks`.
 2. Write the tests for the change (see [Browser tests](#browser-tests)), commit in Conventional Commits format (below), and push the branch.
 3. Open a pull request with `gh pr create`. Its title must also be a Conventional Commit, because a squash merge uses it as the commit message on `main`.
 4. `.github/workflows/checks.yml` checks the commit messages and title, runs `make test` and `make check`, and packages the extension. `browser-tests.yml` runs the browser tests. **All of these must pass before merging, the browser tests included.** Never skip, weaken or delete a test just to make it pass. Don't wait for the results.

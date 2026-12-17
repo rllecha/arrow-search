@@ -19,7 +19,7 @@ Commit messages must follow Conventional Commits:
 Types: ${COMMIT_TYPES//|/, }
 
 Examples:
-    feat: support Bing results                  (new version: 1.2.0 -> 1.3.0)
+    feat: add a shortcut for the News tab       (new version: 1.2.0 -> 1.3.0)
     fix(google): skip hidden map previews       (new version: 1.2.0 -> 1.2.1)
     feat!: remove the images toggle             (new version: 1.2.0 -> 2.0.0)
     docs: explain the release process           (no new release)
