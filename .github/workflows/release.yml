@@ -9,6 +9,8 @@
 #
 # The asset name carries no version, so this link always points at the newest release:
 #   https://github.com/<owner>/<repo>/releases/latest/download/arrow-search.zip
+#
+# After a release, pages.yml republishes the privacy policy to GitHub Pages.
 name: Release
 
 on:
@@ -85,3 +87,12 @@ jobs:
             git push origin main && exit 0
           done
           exit 1
+
+  # The privacy policy linked from the Chrome Web Store listing
+  pages:
+    needs: release
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
