@@ -1,6 +1,6 @@
 // Draws the Chrome Web Store small promo tile (440x280) for Arrow Search.
 // Usage: swift tools/render-promo.swift icon.svg out.png, then drop the alpha channel:
-//   ffmpeg -i out.png -pix_fmt rgb24 docs/screenshots/promo-small-440x280.png
+//   ffmpeg -i out.png -pix_fmt rgb24 docs/screenshots/promo-small.png
 import AppKit
 
 let args = CommandLine.arguments
