@@ -75,7 +75,7 @@ The extension asks for access to all HTTPS sites because copying an image can me
 
 ## Contributing
 
-Commits must follow [Conventional Commits](https://www.conventionalcommits.org) (e.g. `feat: add a shortcut for the News tab`), because releases are made from them automatically. See [AGENTS.md](AGENTS.md) for the project layout, commit rules and release process.
+Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to report a problem, set up the extension for development, run the tests and write commit messages.
 
 ## License
 
