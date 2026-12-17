@@ -1,6 +1,7 @@
 #!/bin/bash
 # Works out the next version from the Conventional Commits since the last tag:
 #   feat -> minor, fix/perf -> patch, "!" or "BREAKING CHANGE:" -> major.
+# With no tag yet, the next version is the first release, 1.0.0, whatever the commits.
 # Prints "version=X.Y.Z", or "version=" when nothing warrants a release,
 # and writes release notes (the changes only; install steps live in the README)
 # to the given file.
@@ -34,15 +35,20 @@ while IFS= read -r sha; do
     fi
 done < <(git rev-list --reverse "${last:+$last..}HEAD")
 
-case $bump in
-    major) version="$((major + 1)).0.0" ;;
-    minor) version="$major.$((minor + 1)).0" ;;
-    patch) version="$major.$minor.$((patch + 1))" ;;
-    none)  echo "version="; exit 0 ;;
-esac
+if [[ -z $last ]]; then
+    version=1.0.0
+else
+    case $bump in
+        major) version="$((major + 1)).0.0" ;;
+        minor) version="$major.$((minor + 1)).0" ;;
+        patch) version="$major.$minor.$((patch + 1))" ;;
+        none)  echo "version="; exit 0 ;;
+    esac
+fi
 echo "version=$version"
 
 {
+    [[ -z $last ]] && printf 'First release.\n\n'
     [[ -n $breaking ]] && printf '## Breaking changes\n\n%s\n' "$breaking"
     [[ -n $features ]] && printf '## New\n\n%s\n' "$features"
     [[ -n $fixes ]] && printf '## Fixes\n\n%s\n' "$fixes"

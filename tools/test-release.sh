@@ -68,11 +68,14 @@ commit "feat: one"
 commit "fix: two"
 expect_eq "highest bump wins" "$(next_version)" "3.1.0"
 
-# No tags at all: versions start from 0.0.0
+# No tags at all: the first release is 1.0.0, whatever the commits
 git tag -d v1.2.3 v2.0.0 v3.0.0 >/dev/null
 git reset -q --hard "$(git rev-list --max-parents=0 HEAD)"
-commit "feat: first"
-expect_eq "first feat without tags is 0.1.0" "$(next_version)" "0.1.0"
+commit "docs: first"
+expect_eq "docs without tags still make the first release, 1.0.0" "$(next_version)" "1.0.0"
+expect_contains "first release notes say so" "$(cat notes.md)" "First release."
+commit "feat: second"
+expect_eq "feat without tags is still 1.0.0" "$(next_version)" "1.0.0"
 
 # check-commits
 git tag v4.0.0
