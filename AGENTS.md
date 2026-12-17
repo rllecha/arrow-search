@@ -109,7 +109,7 @@ Every commit must follow [Conventional Commits](https://www.conventionalcommits.
 
 ## Releasing
 
-Releases are automatic. Never create tags or releases by hand. The one exception is `v2.0.2`, which marks the first commit: the history before it was squashed into that commit. On every push to `main`, `.github/workflows/release.yml`:
+Releases are automatic. Never create tags or releases by hand. While there is no `v*` tag, the next push to `main` publishes the first release, `v1.0.0`, whatever its commits. On every push to `main`, `.github/workflows/release.yml`:
 
 1. checks every new commit's message (`tools/check-commits.sh`),
 2. works out the next version from the commits since the last `v*` tag (`tools/next-release.sh`),
