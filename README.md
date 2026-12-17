@@ -43,11 +43,17 @@ Google search on google.com, .es, .cat, .co.uk, .fr, .de, .it and .pt. Other Goo
 
 It works in Chrome 105 or later, and in other Chromium-based browsers.
 
+Install it from the Chrome Web Store, which keeps it up to date.
+
+### From source
+
+To try an unreleased version, or to work on the extension:
+
 1. Download `arrow-search.zip` from the [latest release](https://github.com/rllecha/arrow-search/releases/latest) and unzip it, or clone this repository.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the folder that contains `manifest.json`.
 
-It doesn't update itself. To update, replace the folder's contents with the new version and reload the extension at `chrome://extensions`.
+A copy loaded this way doesn't update itself. To update it, replace the folder's contents with the new version and reload the extension at `chrome://extensions`.
 
 ## Privacy
 
@@ -62,3 +68,5 @@ Commits must follow [Conventional Commits](https://www.conventionalcommits.org) 
 ## License
 
 [MIT](LICENSE)
+
+Arrow Search is an independent project, not affiliated with or endorsed by Google. Google is a trademark of Google LLC.
