@@ -36,7 +36,7 @@ make clean    # removes build output
 | `content.js` | Everything on the Google search page: finding results, selection, keys, hint bar, Google switches, ad collapsing |
 | `background.js` | Service worker that downloads an image when the user copies it |
 | `README.md`, `PRIVACY.md`, `LICENSE`, `CONTRIBUTING.md` | User documentation, the privacy policy, the MIT licence and the guide for outside contributors |
-| `docs/screenshots/` | The images for the README and the Chrome Web Store listing: screenshots at the store's 1280×800, and the 440×280 promo tile drawn by `tools/render-promo.swift` (not shipped) |
+| `docs/screenshots/` | The images for the README and the Chrome Web Store listing: screenshots at the store's 1280×800, the 440×280 promo tile drawn by `tools/render-promo.swift`, and Google's official store badge, which may be resized but not modified (not shipped) |
 | `icon.svg`, `icon-*.png` | The icon's source, and the sizes rendered from it that ship. Run `make icons` when the source changes |
 | `tests/*.spec.js` | Playwright tests, by area |
 | `tests/support/` | `test.js` (Chrome with the extension, fake network, helpers), `pages.js` (imitation search pages), `png.js` (makes test images), `package-extension.js` (runs `make zip` before the tests) |

@@ -2,6 +2,8 @@
 
 A browser extension for browsing Google results with the arrow keys. It also hides the AI summary, images and videos, and collapses the ads.
 
+<a href="https://chromewebstore.google.com/detail/arrow-search/jkbkigmpieagnkljlolmedggbipgpepn"><img src="docs/screenshots/chrome-web-store-badge.png" alt="Available in the Chrome Web Store" width="206" height="58"></a>
+
 [![A Google results page with the first result outlined, the switches beside the search box and the hint bar at the bottom](docs/screenshots/results.jpg)](docs/screenshots/results.jpg)
 
 [![The Images tab with a picture selected, and the hint bar offering to copy it](docs/screenshots/images-tab.jpg)](docs/screenshots/images-tab.jpg)
@@ -55,7 +57,7 @@ Other Google pages, such as Maps and Gmail, are left alone.
 
 It works in Chrome 105 or later, and in other Chromium-based browsers.
 
-Install it from the Chrome Web Store, which keeps it up to date.
+Install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/arrow-search/jkbkigmpieagnkljlolmedggbipgpepn), which keeps it up to date.
 
 ### From source
 
